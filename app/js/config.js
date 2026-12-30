@@ -10,6 +10,6 @@ export const CONFIG = {
 export const TUTOR = {
   name: 'Илья Мамчук',
   initials: 'ИМ',
-  title: 'Преподаватель физики и математики',
-  telegram: 'mamchuck',
+  title: 'Преподаватель физики',
+  telegram: 'mamchuck_formula',
 };

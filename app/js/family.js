@@ -1,9 +1,10 @@
+import {videoHub} from './courses.js?v=164';
 // Кабинеты ученика и родителя
 import {
   h, mount, $, $$, I, toast, fmtDT, fmtD, fmtDay, plural, empty, hwStatus, levelLabel, safeFileName,
   pageHero, authorBar,
 } from './ui.js?v=202611091430';
-import { TUTOR } from './config.js?v=202611091430';
+import { TUTOR } from './config.js?v=169';
 import { trainerFamily } from './trainer.js?v=202611091430';
 import { mockView, mockProgress, bindMockProgress } from './mock.js?v=202611091430';
 import { mountTelegramBanner } from './telegram.js?v=202611091430';
@@ -24,15 +25,10 @@ export const familyNav = (role) => (role === 'parent' ? [
   { path: 'materials', label: 'Материалы', icon: I.folder },
 ] : [
   { path: '', label: 'Главная', icon: I.home },
-  { path: 'homework', label: 'Домашние задания', short: 'ДЗ', icon: I.book },
+  { path: 'homework', label: 'Домашка', icon: I.book },
+  { path: 'videos', label: 'Видеоуроки', short: 'Видео', icon: h`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="M10 9v6l5-3z"/></svg>` },
   { path: 'trainer', label: 'Банк задач', short: 'Задачи', icon: I.target },
-  { path: 'razminka', label: 'Тренировка', icon: I.bolt },
-  { path: 'theory', label: 'Теория', icon: I.theory, hl: true },
-  { path: 'mock', label: 'Пробный экзамен', short: 'Пробник', icon: I.clock },
-  { path: 'lessons', label: 'Занятия', icon: I.calendar },
-  { path: 'board', label: 'Доска', icon: I.board },
   { path: 'progress', label: 'Прогресс', icon: I.chart },
-  { path: 'materials', label: 'Материалы', icon: I.folder },
 ]);
 
 const isStudent = (ctx) => ctx.me.role === 'student';
@@ -85,6 +81,33 @@ const hwItem = (x, sub) => {
 
 // ============================================================
 
+function deadline(task) {
+  const time = Date.parse(task.due_at);
+  return Number.isFinite(time) ? time : Infinity;
+}
+
+function studentOverview(next, links, week, open, submitted, total) {
+  const task = open[0];
+  const later = week.filter(l => l.id !== next?.id);
+  const live = next && Date.parse(next.starts_at) <= Date.now();
+  return h`<div class="focus163">
+    <section class="lesson163">
+      <span>${live ? 'Занятие идёт' : 'Ближайшее занятие'}</span>
+      <h2>${next ? next.topic || next.subject : 'Ждём дату занятия'}</h2>
+      <p>${next ? fmtDT(next.starts_at) + ' · ' + next.duration_min + ' мин' : 'Здесь появится время следующей встречи.'}</p>
+      <div>${next ? joinLink(links,next) : ''}<a href="#/lessons">Расписание →</a></div>
+    </section>
+    <section class="task163">
+      <span>Домашка · сдано ${submitted} из ${total}</span>
+      <h2>${task ? task.title : total ? 'Всё сдано' : 'Заданий пока нет'}</h2>
+      <p>${task ? deadline(task) === Infinity ? 'Без срока' : (deadline(task)<Date.now() ? 'Срок прошёл · ' : 'Сдать до ') + fmtDT(task.due_at) : 'Можно потренироваться в банке задач.'}</p>
+      <div>${task ? h`<a class="btn btn-primary" href="#/hw/${task.id}">Открыть задание</a>` : h`<a class="btn btn-primary" href="#/trainer">К задачам</a>`}<a href="#/homework">Вся домашка →</a></div>
+    </section>
+  </div>
+  ${later.length ? h`<section class="card mc-week"><div class="card-head"><h2>Ещё в ближайшие 7 дней</h2></div>
+    ${later.map(l=>h`<div class="mc-line"><div><b>${l.topic||l.subject}</b><div class="item-meta">${fmtDT(l.starts_at)} · ${l.duration_min} мин</div></div>${joinLink(links,l)}</div>`)}</section>` : ''}`;
+}
+
 async function home(view, _p, ctx) {
   const sid = ctx.studentId;
   if (!sid) return noChild(view, ctx);
@@ -96,42 +119,45 @@ async function home(view, _p, ctx) {
     api.select('submissions', { eq: { student_id: sid } }),
     isStudent(ctx) ? loadDaily(api) : {},
   ]);
-  const nowIso = new Date().toISOString();
-  const next = lessons.find((l) => l.status === 'planned' && l.starts_at >= nowIso);
+  const upcoming = lessons.filter(l => l.status === 'planned' && Date.parse(l.starts_at)+l.duration_min*60000>Date.now());
+  const next = upcoming[0];
+  const week = upcoming.filter(l => Date.parse(l.starts_at)<Date.now()+7*86400000);
+  const links = await meetingLinks(ctx, [next,...week].filter(Boolean));
   const subBy = Object.fromEntries(subs.map((s) => [s.homework_id, s]));
-  const open = hws.filter((x) => !subBy[x.id]);
+  const open = hws.filter((x) => !subBy[x.id]).sort((a,b)=>deadline(a)-deadline(b));
   const reports = lessons.filter((l) => l.status === 'done' && l.report).reverse().slice(0, 3);
   const first = isStudent(ctx) ? (ctx.me.full_name || '').split(' ')[0] : '';
 
   mount(view, h`
     ${isStudent(ctx)
-    ? pageHero({ eyebrow: `Личный кабинет · ${student.grade ? student.grade + ' класс' : 'ученик'}`, title: first ? 'Привет, ' : 'Привет!', accent: first, after: first ? '!' : '', sub: fmtDay(Date.now()) })
+    ? pageHero({ eyebrow: `Личный кабинет · ${student.grade ? student.grade + ' класс' : 'ученик'}`, title: first ? 'Привет, ' : 'Привет!', accent: first, after: first ? '!' : '', sub: fmtDay(Date.now()), actions: h`<a class="btn btn-soft" href="#/progress">Мой прогресс →</a>` })
     : pageHero({ eyebrow: 'Кабинет родителя', title: 'Успехи: ', accent: student.name, sub: fmtDay(Date.now()) })}
-    ${questCard(daily.quest)}
-    ${reviewCard(daily.srs)}
+
+    ${isStudent(ctx) ? studentOverview(next,links,week,open,hws.length-open.length,hws.length) : h`
     <section class="hero card">
-      <span class="hero-label">Следующее занятие</span>
+      <span class="hero-label">${next && Date.parse(next.starts_at)<=Date.now() ? 'Занятие идёт' : 'Следующее занятие'}</span>
       ${next ? h`<div class="hero-title">${next.subject}${next.topic ? ` · ${next.topic}` : ''}</div>
-        <div class="hero-meta">${I.calendar}<span>${fmtDT(next.starts_at)} · ${next.duration_min} мин</span></div>`
+        <div class="hero-meta">${I.calendar}<span>${fmtDT(next.starts_at)} · ${next.duration_min} мин</span></div>
+        ${joinLink(links,next)}`
     : h`<div class="hero-title">Пока не запланировано</div>`}
     </section>
     <div class="stats">
       <a class="stat" href="#/homework"><span>ДЗ не сдано</span><b class="${open.length ? 'text-warn' : ''}">${open.length}</b></a>
       <a class="stat" href="#/lessons"><span>Занятий проведено</span><b>${lessons.filter((l) => l.status === 'done').length}</b></a>
     </div>
-    ${isStudent(ctx) ? h`<a class="g-goal rz-link" href="#/razminka"><span class="g-goal-ico">⚡</span><div><span class="g-label">Тренировка навыков · 60 секунд</span>
-      <b>Счёт, дроби, тригонометрия, формулы физики — на автомат</b></div><span class="btn btn-primary g-goal-btn">Начать →</span></a>` : ''}
+    `}
+    ${questCard(daily.quest)}
     <div class="grid-2">
       <section class="card"><div class="card-head"><h2>Домашние задания</h2><a href="#/homework" class="link">Все</a></div>
         ${open.length ? h`<div class="list">${open.slice(0, 5).map((x) => hwItem(x, null))}</div>` : empty('Всё сдано 🎉', I.check)}</section>
       <section class="card"><div class="card-head"><h2>Последние отчёты</h2><a href="#/lessons" class="link">Все</a></div>
-        ${reports.length ? h`<div class="list">${reports.map(lessonItem)}</div>` : empty('Отчётов пока нет', I.book)}</section>
+        ${reports.length ? h`<div class="list">${reports.map(l=>lessonItem(l))}</div>` : empty('Отчётов пока нет', I.book)}</section>
     </div>
     <section class="card contact-card">${authorBar(TUTOR)}</section>`);
   mountTelegramBanner(view, ctx);
 }
 
-async function homework(view, _p, ctx) {
+async function homework(view, [filter], ctx) {
   const sid = ctx.studentId;
   if (!sid) return noChild(view, ctx);
   const [hws, subs] = await Promise.all([
@@ -139,22 +165,25 @@ async function homework(view, _p, ctx) {
     ctx.api.select('submissions', { eq: { student_id: sid } }),
   ]);
   const subBy = Object.fromEntries(subs.map((s) => [s.homework_id, s]));
-  const subjects = [...new Set(hws.map((x) => x.subject))];
-  const render = () => {
-    const subj = $('#f-subj', view).value, st = $('#f-st', view).value;
-    const list = hws.filter((x) => (!subj || x.subject === subj) && (!st || (st === 'open' ? !subBy[x.id] : hwStatus(x, subBy[x.id]).key === st)));
-    mount($('#hwl', view), list.length ? h`<div class="list card">${list.map((x) => hwItem(x, subBy[x.id]))}</div>` : empty('Заданий нет', I.book));
-  };
-  mount(view, h`
-    ${pageHero({ eyebrow: 'Домашние задания', title: 'Мои ', accent: 'задания' })}
-    <div class="toolbar">
-      <select id="f-subj" aria-label="Предмет"><option value="">Все предметы</option>${subjects.map((s) => h`<option>${s}</option>`)}</select>
-      <select id="f-st" aria-label="Статус"><option value="">Все статусы</option><option value="open">Не сдано</option>
-        <option value="submitted">На проверке</option><option value="reviewed">Проверено</option></select>
-    </div>
-    <div id="hwl"></div>`);
-  render();
-  $$('#f-subj, #f-st', view).forEach((s) => s.addEventListener('change', render));
+  const filters = [['all','Все'],['todo','К сдаче'],['overdue','Просрочено'],['submitted','На проверке'],['reviewed','Проверено']];
+  const current = filters.some(([key])=>key===filter) ? filter : 'all';
+  const rows = hws.map(task=>({task,sub:subBy[task.id],status:hwStatus(task,subBy[task.id])}));
+  const matches = key=>rows.filter(r=>key==='all'||r.status.key===key);
+  const list = matches(current);
+  const order = ['overdue','todo','submitted','reviewed'];
+  list.sort((a,b)=>order.indexOf(a.status.key)-order.indexOf(b.status.key) ||
+    (a.sub ? Date.parse(b.task.created_at)-Date.parse(a.task.created_at) : deadline(a.task)-deadline(b.task)));
+  mount(view,h`
+    ${pageHero({eyebrow:'Физика',title:'Домашние ',accent:'задания'})}
+    <nav class="filters163" aria-label="Статус задания">${filters.map(([key,label])=>h`
+      <a href="${key==='all'?'#/homework':'#/homework/'+key}" aria-current="${key===current?'page':'false'}">${label} <b>${matches(key).length}</b></a>`)}</nav>
+    ${list.length?h`<div class="tasks163">${list.map(({task,sub,status})=>h`
+      <a class="sheet163" href="#/hw/${task.id}">
+        <span class="badge ${status.cls}">${status.label}</span>
+        <h2>${task.title}</h2>
+        <p>${sub?.grade!=null?'Оценка · '+sub.grade:deadline(task)===Infinity?'Без срока':'Срок · '+fmtDT(task.due_at)}</p>
+        <strong>${sub?'Подробнее':'Открыть задание'} →</strong>
+      </a>`)}</div>`:empty(rows.length?'В этой категории заданий нет':'Преподаватель пока не выдал заданий',I.book)}`);
 }
 
 async function hwDetail(view, [id], ctx) {
@@ -207,14 +236,6 @@ async function hwDetail(view, [id], ctx) {
 }
 
 // Доска ученика: рисует сам ученик вместе с преподавателем; родитель только смотрит
-async function boardPage(view, _p, ctx) {
-  const sid = ctx.studentId;
-  if (!sid) return noChild(view, ctx);
-  // Доска — отдельная страница на весь экран. replace: «назад» с доски ведёт туда, откуда пришли, а не снова на доску
-  view.innerHTML = '<div class="loading-block"><span class="spin"></span></div>';
-  location.replace(`../board/?s=${sid}`);
-}
-
 async function lessons(view, _p, ctx) {
   const sid = ctx.studentId;
   if (!sid) return noChild(view, ctx);
@@ -224,11 +245,12 @@ async function lessons(view, _p, ctx) {
   ]);
   const of = (l) => mats.filter((m) => m.lesson_id === l.id);
   const up = all.filter((l) => l.status === 'planned');
+  const links = await meetingLinks(ctx,up);
   const past = all.filter((l) => l.status !== 'planned').reverse();
   mount(view, h`
     ${pageHero({ eyebrow: 'Занятия', title: 'Расписание и ', accent: 'отчёты' })}
     <div class="section-head"><h2>Расписание</h2></div>
-    ${up.length ? h`<div class="list card">${up.map((l) => lessonItem(l, of(l)))}</div>` : empty('Нет запланированных занятий', I.calendar)}
+    ${up.length ? h`<div class="list card">${up.map((l) => h`<div>${lessonItem(l,of(l))}${joinLink(links,l)}</div>`)}</div>` : empty('Нет запланированных занятий', I.calendar)}
     <div class="section-head"><h2>История и отчёты</h2></div>
     ${past.length ? h`<div class="list card">${past.map((l) => lessonItem(l, of(l)))}</div>` : empty('Пока нет проведённых занятий', I.book)}`);
   bindFiles(view, ctx.api);
@@ -280,9 +302,9 @@ async function progress(view, _p, ctx) {
     mockProgress(ctx.api, sid, { who: isStudent(ctx) ? 'student' : 'parent' }).catch(() => '')]);
   const subjects = [...new Set(rows.map((r) => r.subject))];
   mount(view, h`
-    ${pageHero({ eyebrow: 'Прогресс', title: isStudent(ctx) ? 'Твой путь к ' : 'Путь к ', accent: 'ОГЭ' })}
-    ${mocks}
+    ${pageHero({ eyebrow: 'Физика', title: isStudent(ctx) ? 'Мой ' : '', accent: isStudent(ctx) ? 'прогресс' : 'Прогресс' })}
     ${game ? gameBlock(game, { canClaim: isStudent(ctx), studentId: sid, afterGoal: drillBlock(drill, { canPlay: isStudent(ctx) }) }) : drillBlock(drill, { canPlay: isStudent(ctx) })}
+    ${mocks}
     ${rows.length ? h`<div class="section-head"><h2>Темы от преподавателя</h2></div>` : ''}
     ${rows.length ? h`<div class="stats">${subjects.map((s) => {
       const r = rows.filter((x) => x.subject === s);
@@ -298,4 +320,19 @@ async function progress(view, _p, ctx) {
   bindGame(view, ctx, () => progress(view, _p, ctx));
 }
 
-export const familyRoutes = { theory: theoryPage, board: boardPage, cards: cardsPage, razminka: drillPage, trainer: trainerFamily, mock: mockView, '': home, homework, hw: hwDetail, lessons, materials, progress };
+export const familyRoutes = { theory: theoryPage, videos: videoHub, cards: cardsPage, razminka: drillPage, trainer: trainerFamily, mock: mockView, '': home, homework, hw: hwDetail, lessons, materials, progress };
+
+async function meetingLinks(ctx,rows){
+  if(!isStudent(ctx)||!rows.length)return new Map();
+  try{
+    const ids=[...new Set(rows.map(l=>l.id))];
+    const data=await ctx.api.select('lesson_meetings',{eq:{lesson_id:ids}});
+    return new Map(data.filter(r=>r.gate||/^https:\/\/telemost\.yandex\.(ru|com)\/j\/[\w-]+$/.test(r.url)).map(r=>[r.lesson_id,r.url||r]));
+  }catch{return null;}
+}
+function joinLink(links,l){
+  if(!links)return h`<small>Ссылка на встречу временно недоступна</small>`;
+  const gate=links.get(l.id);
+  if(gate?.gate)return gate.available?h`<a class="btn btn-primary mc-call" href="#/videos/${gate.gate}">Мини-тест для входа →</a>`:h`<small>Преподавателю нужно открыть тему для допуска.</small>`;
+  return links.has(l.id)?h`<a class="btn btn-primary mc-call" target="_blank" rel="noopener noreferrer" href="${links.get(l.id)}">Войти в Телемост ↗</a>`:'';
+}

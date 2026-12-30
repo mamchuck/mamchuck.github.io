@@ -40,7 +40,7 @@ export function reviewCard(s) {
   const text = s.due ? `${s.due} ${word(s.due, 'задача ждёт', 'задачи ждут', 'задач ждут')} повторения`
     : s.waiting ? `Сегодня всё повторено. Следующие задачи вернутся ${when}` : 'Все ошибки разобраны 🎉';
   const inner = h`<span class="g-goal-ico">🔁</span>
-    <div><span class="g-label">Работа над ошибками · 1 → 3 → 7 дней</span><b>${text}</b>
+    <div><span class="g-label">Работа над ошибками</span><b>${text}</b>
       ${s.mastered ? h`<p class="dq-mastered">Освоено: ${s.mastered} ${word(s.mastered, 'задача', 'задачи', 'задач')}</p>` : ''}</div>
     ${s.due ? h`<span class="btn btn-primary g-goal-btn">Повторить →</span>` : ''}`;
   return s.due ? h`<a class="g-goal dq-review" href="#/trainer/review">${inner}</a>` : h`<section class="g-goal dq-review calm">${inner}</section>`;

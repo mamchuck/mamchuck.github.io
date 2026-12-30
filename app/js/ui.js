@@ -52,9 +52,9 @@ export const I = {
 };
 
 // ---------- Тема: 'auto' | 'light' | 'dark' ----------
-export function getTheme() { try { return localStorage.getItem('theme') || 'auto'; } catch { return 'auto'; } }
+export function getTheme() { try { return localStorage.getItem('theme') || 'dark'; } catch { return 'auto'; } }
 export function setTheme(t) {
-  try { t === 'auto' ? localStorage.removeItem('theme') : localStorage.setItem('theme', t); } catch {}
+  try { localStorage.setItem('theme', t); } catch {}
   if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
 }
 export const isDark = () => {
@@ -160,10 +160,10 @@ export const LEVELS = [
 ];
 export const levelLabel = (v) => [...LEVELS].reverse().find(([n]) => v >= n)[1];
 
-export const SUBJECTS = ['Математика', 'Физика', 'Профильная математика'];
-// Экзамен по предмету: ОГЭ — математика и физика, ЕГЭ — профильная математика
-export const EXAM = { 'Математика': 'ОГЭ', 'Физика': 'ОГЭ', 'Профильная математика': 'ЕГЭ' };
-export const subjLabel = (s) => ({ 'Математика': 'ОГЭ · Математика', 'Физика': 'ОГЭ · Физика', 'Профильная математика': 'ЕГЭ · Профиль' }[s] || s);
+export const SUBJECTS = ['Физика'];
+
+export const EXAM = {'Физика':'ОГЭ'};
+export const subjLabel = s => s;
 
 export function safeFileName(file) {
   const ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8);
@@ -177,7 +177,7 @@ export const authorBar = (t) => h`
   <div class="author-bar">
     <div class="author-info"><span class="author-avatar">${t.initials}</span>
       <div><b>${t.name}</b><small>${t.title}</small></div></div>
-    ${t.telegram ? h`<a class="pill-btn pill-btn-primary" href="https://t.me/${t.telegram}" target="_blank" rel="noopener noreferrer">${TG}<span>@${t.telegram}</span></a>` : ''}
+    ${t.telegram ? h`<a class="pill-btn pill-btn-primary" aria-label="ТГК Мамчук Формула" title="@mamchuck_formula" href="https://t.me/${t.telegram}" target="_blank" rel="noopener noreferrer">${TG}<span>ТГК ↗</span></a>` : ''}
   </div>`;
 
 // Шапка страницы: капсула, заголовок с градиентным словом, подзаголовок, действия
