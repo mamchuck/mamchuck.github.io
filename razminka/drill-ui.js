@@ -34,12 +34,12 @@ export function mountDrill(root, opts = {}) {
     const card = (k) => `<button class="rz-card ${k.id === 'mix' ? 'rz-card-mix' : ''}" data-skill="${k.id}">
         <span class="rz-ico">${k.ico}</span>
         <span class="rz-card-main"><b>${k.t}</b><span class="muted">${k.d}</span>
-          <span class="rz-tags">${(k.ex || []).map((e) => `<i>${e}</i>`).join('')}${k.s ? `<i class="s">${k.s === 'math' ? 'математика' : 'физика'}</i>` : ''}</span></span>
+          <span class="rz-tags">${(k.ex || []).map(e => `<i>${e}</i>`).join('')}</span></span>
         <span class="rz-best">${best(k.id) ? `<small>рекорд</small><b>${best(k.id)}</b>` : '<small>60 с</small><b>▶</b>'}</span>
       </button>`;
     root.innerHTML = `${hero}
       <div class="rz-filters">
-        <div class="rz-seg">${seg('s', 'all', 'Всё')}${seg('s', 'math', 'Математика')}${seg('s', 'phys', 'Физика')}</div>
+
         <div class="rz-seg">${seg('ex', 'all', 'ОГЭ и ЕГЭ')}${seg('ex', 'ОГЭ', 'ОГЭ')}${seg('ex', 'ЕГЭ', 'ЕГЭ')}</div>
       </div>
       <div class="rz-grid">${card({ ...MIX, ex: [] })}${pool().map(card).join('')}</div>
