@@ -1,0 +1,4 @@
+#price .mc-cover{display:block;padding:0;color:#112e61;background-color:#dbeaff;background-image:linear-gradient(#658ab21c 1px,transparent 1px),linear-gradient(90deg,#658ab21c 1px,transparent 1px),radial-gradient(ellipse at 68% 32%,#fff9,transparent 64%);background-size:26px 26px,26px 26px,100% 100%}
+#price .mc-item+article .mc-cover{background-color:#f7ecdb;color:#382d26}
+#price .mc-cover svg{display:block;width:100%;height:auto;font-family:inherit}
+#bank .l-bank-grid{grid-template-columns:minmax(0,1fr)}

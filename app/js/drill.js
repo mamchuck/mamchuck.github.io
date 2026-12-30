@@ -11,7 +11,7 @@ export async function drillPage(view, params, ctx) {
     rpc: (fn, args) => ctx.api.rpc(fn, args),
     start: params[0] || '',
     hero: pageHero({ eyebrow: 'Тренировка навыков · 60 секунд', title: 'Навыки ', accent: 'на автомате',
-      sub: 'Счёт, дроби, степени, тригонометрия, формулы и единицы физики. Каждый раунд сохраняется в прогресс.' }).s,
+      sub: 'Формулы, единицы СИ и перевод величин. Каждый раунд сохраняется в прогресс.' }).s,
     cta: `<a class="card rz-cta rz-cta-link" href="#/progress"><b>📈 Все результаты — в прогрессе</b><span class="muted">Рекорды по навыкам и график последних раундов</span></a>`,
   });
 }

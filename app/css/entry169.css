@@ -1,0 +1,40 @@
+#app .center-screen:has(.ph-cover){
+ background:radial-gradient(ellipse at 34% 50%,#338bce12,transparent 65%),var(--bg)
+}
+#app .auth-card:has(.ph-cover){
+ background:var(--surface);border:1px solid var(--line);box-shadow:0 20px 56px #02091326;
+ backdrop-filter:none;-webkit-backdrop-filter:none
+}
+#app .auth-card .ph-cover{
+ color:#eff6ff;border:1px solid #2c4862;
+ background:radial-gradient(ellipse at 50% 70%,#1e70bb56,transparent 58%),linear-gradient(145deg,#101d2c,#12283f 62%,#0d1c2d)
+}
+.ph-cover:before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background-image:linear-gradient(#8ccaff0c 1px,transparent 1px),linear-gradient(90deg,#8ccaff0c 1px,transparent 1px);
+ background-size:32px 32px;mask-image:linear-gradient(155deg,transparent,#000 55%)
+}
+#app .ph-cover .capsule{display:inline-flex;align-items:center;color:#95d3ff;border:1px solid #509ed641;background:#173650;padding:6px 12px;font-size:12px;line-height:1.2;border-radius:20px}
+#app .ph-cover .hero-h1{color:#edf6ff;font-weight:800;letter-spacing:-.06em}
+#app .ph-cover .grad{background:none;color:#459fe3;-webkit-text-fill-color:currentColor}
+#app .ph-cover .atom{animation:none}
+#app .ph-cover .atom i{border:1.6px solid #87caffb0;box-shadow:0 0 8px #48abff38,inset 0 0 7px #398edf26}
+#app .ph-cover .atom b,#app .ph-cover .atom i:after{
+ background:radial-gradient(circle at 30% 23%,#f3fcff,#9ddfff 12%,#459fe3 36%,#1863ae 65%,#0a3464 84%,#5abfff);
+ box-shadow:inset -3px -4px 8px #70c4ff55,0 0 22px #42aaff55
+}
+#app .ph-cover .atom b{box-shadow:inset -6px -9px 16px #75caff66,0 0 44px #309eff66}
+#app .auth-card .demo-roles .btn{border-radius:16px;background:var(--surface);color:var(--text);border:1px solid var(--line-2);box-shadow:none;padding-right:42px}
+#app .auth-card .demo-roles .btn small{color:var(--text-2);opacity:1;font-size:13px}
+#app .auth-card .demo-roles .btn:after{color:var(--accent-strong)}
+#app .auth-card .demo-roles .btn:is(:hover,:focus-visible){background:var(--accent-soft);border-color:var(--accent)}
+#app .auth-card .demo-roles .btn[data-demo="u-anya"]{background:linear-gradient(110deg,#216ba3,#2078b8);border-color:#429fe0;color:white}
+#app .auth-card .demo-roles .btn[data-demo="u-anya"] small{color:#e0f2ff}
+#app .auth-card .demo-roles .btn[data-demo="u-anya"]:after{color:white}
+#app .auth-card .demo-roles .btn:focus-visible{outline:2px solid var(--accent-strong);outline-offset:3px}
+#app .auth-card .author-bar .pill-btn{background:var(--accent-soft);border:1px solid var(--line);color:var(--accent-strong);box-shadow:none}
+@media(max-width:760px){
+ #app .auth-card .ph-cover{background:radial-gradient(ellipse at 77% 50%,#206eb566,transparent 53%),linear-gradient(125deg,#101d2c,#132c46)}
+ #app .ph-cover .capsule{font-size:10px;padding:5px 9px}
+ #app .auth-card .demo-roles .btn{min-height:62px;padding-left:16px}
+}

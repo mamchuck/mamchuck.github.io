@@ -5,7 +5,7 @@ import { h, mount, $, $$, I, toast, confirmDialog, fmtDT, plural, empty, SUBJECT
 import { img, lazyImages } from './trainer.js?v=202611091430';
 
 const INFO = {
-  'Математика': { n: 25, min: 235, max: 31, grade: [[22, 5], [15, 4], [8, 3], [0, 2]] },
+
   'Физика': { n: 22, min: 180, max: 39, grade: [[33, 5], [22, 4], [11, 3], [0, 2]] },
 };
 const gradeOf = (subj, p) => (INFO[subj]?.grade.find(([min]) => p >= min) || [0, 2])[1];
@@ -193,7 +193,7 @@ async function result(view, ctx, set, tasks, by, { back = '#/mock', backText = '
   const count = (...k) => list.filter((t) => k.includes(st[t.id])).length;
   const part = (lo, hi) => list.filter((t) => t.num >= lo && t.num <= hi)
     .reduce((acc, t) => [acc[0] + (by[t.id]?.points || 0), acc[1] + t.max_points], [0, 0]);
-  const parts = set.subject === 'Математика' ? [['Часть 1', ...part(1, 19)], ['Часть 2', ...part(20, 25)]] : [];
+  const parts = [];
   const lost = list.filter((t) => ['bad', 'part', 'none'].includes(st[t.id])).map((t) => t.num);
   const lv = { ok: 'lv-ok', part: 'lv-mid', wait: 'lv-mid', bad: 'lv-bad', none: '' };
   const yours = (a) => (!a ? '—' : a.answer === '(фото)' ? 'фото решения' : a.answer || '—');
@@ -205,7 +205,7 @@ async function result(view, ctx, set, tasks, by, { back = '#/mock', backText = '
       <div><h1>${r.pts} из ${r.max} баллов</h1>
         <p class="muted">${set.subject} · ${fmtDT(set.created_at)} · решено ${r.answered} из ${list.length}</p>
         ${r.pending ? h`<p class="result result-wait">✍️ ${plural(r.pending, 'развёрнутое решение ждёт', 'развёрнутых решения ждут', 'развёрнутых решений ждут')} проверки — оценка может вырасти.</p>` : ''}
-        ${set.subject === 'Математика' ? h`<p class="hint">На экзамене для «3» и выше нужно ещё хотя бы 2 балла за геометрию (№ 15–19, 23–25).</p>` : ''}</div>
+
     </section>
     <div class="stats mock-stats">
       <div class="stat"><span>Верно</span><b>${count('ok')}</b></div>

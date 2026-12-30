@@ -28,8 +28,9 @@ export async function studyPage(view, [slug], ctx) {
   const { api } = ctx;
   const [index, prog] = await Promise.all([fetch(`${BASE}index.json`).then((r) => r.json()).catch(() => []), progress(api)]);
   if (!slug) return list(view, index, prog);
-  const topic = await fetch(`${BASE}${encodeURIComponent(slug)}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const topic=(await api.select('mc11_topics',{eq:{slug}}))[0]?.content;
   if (!topic) { mount(view, h`<a href="#/study" class="back">${I.back} Повторение</a>${empty('Такой темы нет', I.book)}`); return; }
+  topic.problems=(await api.select("mc11_teacher",{eq:{slug}}))[0]?.problems||[];
   detail(view, topic, index, prog[slug], api);
 }
 

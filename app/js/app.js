@@ -1,13 +1,18 @@
-import { CONFIG, TUTOR } from './config.js?v=202611091430';
+import {physicsBank} from '../../bank/bank.js?v=168';
+import {lesson,isLesson} from './topic.js?v=164';
+import {directory} from './catalog.js';
+import { CONFIG, TUTOR } from './config.js?v=169';
 import { h, mount, $, $$, I, toast, modal, spinner, authorBar, pageHero, getTheme, setTheme, isDark } from './ui.js?v=202611091430';
-import { tutorRoutes, tutorNav } from './tutor.js?v=202611091430';
+
 import { backupCard, bindBackup } from './backup.js?v=202611091430';
 import { renderTelegramCard, renderReminderCard } from './telegram.js?v=202611091430';
-import { familyRoutes, familyNav } from './family.js?v=202611091430';
 
-const api = CONFIG.supabaseUrl
-  ? (await import('./api.js?v=202611091430')).createApi(CONFIG)
-  : (await import('./demo.js?v=202611091430')).createDemoApi();
+
+if (!CONFIG.supabaseUrl || !CONFIG.supabaseAnonKey) {
+  document.getElementById('app').textContent = 'Вход временно недоступен. Проверьте настройки подключения.';
+  throw new Error('Missing Supabase configuration');
+}
+const api = (await import('./api.js?v=169')).createApi(CONFIG);
 
 const root = $('#app');
 const ctx = { api, me: null, students: [], studentId: null };
@@ -18,7 +23,10 @@ const store = {
 };
 
 // ---------- Запуск ----------
+let tutorRoutes,tutorNav,familyRoutes,familyNav;
+let launch=0;
 async function start() {
+  const seq=++launch;
   // Ссылка-приглашение: #/join/КОД
   const m = location.hash.match(/^#\/join\/([A-Za-z0-9]+)/);
   if (m) { store.set(CODE_KEY, m[1].toUpperCase()); history.replaceState(null, '', location.pathname); }
@@ -26,6 +34,10 @@ async function start() {
   mount(root, spinner());
   try {
     ctx.me = await api.me();
+    if(seq!==launch)return;
+    if(ctx.me?.role==='tutor')({tutorRoutes,tutorNav}=await import('./tutor.js?v=167'));
+    else if(ctx.me)({familyRoutes,familyNav}=await import('./family.js?v=164'));
+    if(seq!==launch)return;
   } catch (e) {
     return mount(root, h`<div class="center-screen"><div class="card auth-card"><h1>Ошибка подключения</h1><p class="muted">${e.message}</p>
       <button class="btn btn-primary" onclick="location.reload()">Повторить</button></div></div>`);
@@ -45,7 +57,7 @@ async function start() {
   if (ctx.me.role !== 'tutor') {
     let st = null;
     try { st = await api.rpc('consent_state'); } catch {}
-    if (st && !st.pd) return renderConsent();
+    if (!api.demo && st && !st.pd) return renderConsent();
   }
   if (ctx.me.role === 'pending') return renderJoin();
 
@@ -71,12 +83,12 @@ function renderAuth(tab = store.get(CODE_KEY) ? 'signup' : 'login') {
   <div class="center-screen">
     <div class="auth-card card">
       <div class="brand brand-lg"><span class="logo logo-outline" aria-hidden="true"><span>M<sup>2</sup></span></span><span class="brand-name">mamchuck</span></div>
-      <div><span class="capsule">Физика · Математика</span>
-      <h1 class="hero-h1">Личный <span class="grad">кабинет</span></h1>
-      <p class="muted">Расписание, домашние задания, материалы и прогресс — в одном месте.</p></div>
+      <div class="ph-cover"><div aria-hidden="true" class="atom"><i></i><i></i><i></i><b></b></div><span class="capsule">ОГЭ и ЕГЭ</span>
+      <h1 class="hero-h1">Физика<span class="grad">.</span></h1>
+      </div>
       ${hasCode ? h`<p class="notice">Вас пригласили в личный кабинет. Зарегистрируйтесь или войдите — доступ откроется автоматически.</p>` : ''}
       ${api.demo ? h`
-        <p class="notice">Демо-режим: данные вымышленные. Выберите, чей кабинет открыть.</p>
+        <p class="notice">Выберите кабинет. Отметки уроков и теории хранятся в этой вкладке. Остальные изменения сбросятся при обновлении.</p>
         <div class="demo-roles">
           ${api.profiles.map((p) => h`<button class="btn btn-soft" data-demo="${p.id}">${{ tutor: 'Преподаватель', student: 'Ученик', parent: 'Родитель' }[p.role]}<small>${p.full_name}</small></button>`)}
         </div>` : h`
@@ -178,23 +190,24 @@ function renderJoin() {
   });
 }
 
-async function logout() { await api.signOut(); ctx.me = null; location.hash = ''; renderAuth('login'); }
+async function logout() { ++launch; await api.signOut(); ctx.me = null; location.hash = ''; renderAuth('login'); }
 
 // ---------- Каркас ----------
 const isTutor = () => ctx.me.role === 'tutor';
 
 function renderShell() {
-  const nav = isTutor() ? tutorNav : familyNav(ctx.me.role);
+  const nav = isTutor() ? tutorNav.filter(item => !["groups","studio"].includes(item.path)) : familyNav(ctx.me.role);
   const roleName = { tutor: 'Преподаватель', student: 'Ученик', parent: 'Родитель' }[ctx.me.role];
   const childPicker = !isTutor() && ctx.students.length > 1 ? h`
     <label class="child-pick"><span class="sr">Ребёнок</span><select class="child-select">
       ${ctx.students.map((s) => h`<option value="${s.id}" ${s.id === ctx.studentId ? 'selected' : ''}>${s.name}</option>`)}
     </select></label>` : '';
   mount(root, h`
-  <div class="shell">
+  <div class="shell ${ctx.me.role}">
     <aside class="sidebar">
       <div class="brand"><span class="logo logo-outline" aria-hidden="true"><span>M<sup>2</sup></span></span><span class="brand-name">mamchuck</span></div>
       ${childPicker}
+      ${api.demo ? h`<button type="button" class="demo-switch" data-switch-role>Сменить роль</button>` : ''}
       <nav class="nav">${nav.map((n) => h`<a href="#/${n.path}" data-nav="${n.path}" class="${n.hl ? 'nav-hl' : ''}">${n.icon}<span>${n.label}</span></a>`)}</nav>
       <div class="side-foot">
         <a href="#/settings" class="me" data-nav="settings">
@@ -206,20 +219,21 @@ function renderShell() {
     <header class="topbar">
       <div class="brand"><span class="logo logo-outline" aria-hidden="true"><span>M<sup>2</sup></span></span><span class="brand-name">mamchuck</span></div>
       ${childPicker}
+      ${api.demo ? h`<button type="button" class="demo-switch" data-switch-role>Сменить роль</button>` : ''}
       <button class="icon-btn" data-theme-toggle aria-label="Сменить тему">${isDark() ? I.sun : I.moon}</button>
       <a href="#/settings" class="icon-btn" aria-label="Настройки">${I.settings}</a>
     </header>
     <main id="view" class="view" tabindex="-1"></main>
     <nav class="tabbar">${(nav.length > 5 ? nav.slice(0, 4) : nav).map((n) => h`<a href="#/${n.path}" data-nav="${n.path}">${n.icon}<span>${n.short || n.label}</span></a>`)}
       ${nav.length > 5 ? h`<button type="button" class="tab-more" data-more>${I.more}<span>Ещё</span></button>` : ''}</nav>
-    ${api.demo ? h`<div class="demo-badge">Демо · <button class="link-btn" id="demo-exit">сменить роль</button></div>` : ''}
+
   </div>`);
   $$('.child-select').forEach((sel) => sel.addEventListener('change', () => {
     ctx.studentId = sel.value; store.set('tutoros-child', sel.value);
     $$('.child-select').forEach((s) => { s.value = sel.value; });
     route();
   }));
-  $('#demo-exit')?.addEventListener('click', logout);
+  $$('[data-switch-role]').forEach(b=>b.addEventListener('click',logout));
   $('[data-more]')?.addEventListener('click', () => {
     const m = modal({ title: 'Разделы', body: h`<nav class="more-nav">${nav.slice(4).map((n) => h`<a href="#/${n.path}">${n.icon}<span>${n.label}</span></a>`)}
       <a href="#/settings">${I.settings}<span>Настройки</span></a></nav>` });
@@ -236,12 +250,9 @@ function renderShell() {
 // ---------- Маршрутизация ----------
 const settingsView = async (view) => {
   mount(view, h`
-    ${pageHero({ eyebrow: 'Настройки', title: 'Профиль и ', accent: 'оформление' })}
-    <div class="grid-2">
-      <form class="card stack" id="f-name"><h2>Профиль</h2>
-        <label class="field"><span>Имя</span><input name="full_name" value="${ctx.me.full_name}" required></label>
-        <p class="muted small">${ctx.me.email}</p>
-        <button class="btn btn-primary">Сохранить</button></form>
+    ${pageHero({ eyebrow: 'Настройки', title: 'Безопасность и ', accent: 'оформление' })}
+    <div class="stack">
+
       <form class="card stack" id="f-pass"><h2>Пароль</h2>
         <label class="field"><span>Новый пароль</span><input name="p" type="password" minlength="8" required autocomplete="new-password"></label>
         <button class="btn btn-primary">Изменить пароль</button></form>
@@ -254,11 +265,6 @@ const settingsView = async (view) => {
     ${isTutor() ? h`<section class="card stack" id="rem-card"></section>` : ''}
     ${isTutor() ? backupCard() : ''}
     <button class="btn btn-ghost logout-btn" id="logout">${I.logout} Выйти из аккаунта</button>`);
-  $('#f-name').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    try { await api.update('profiles', ctx.me.id, { full_name: e.target.full_name.value.trim() }); ctx.me.full_name = e.target.full_name.value.trim(); renderShell(); route(); toast('Сохранено'); }
-    catch (err) { toast(err.message, 'error'); }
-  });
   $('#f-pass').addEventListener('submit', async (e) => {
     e.preventDefault();
     try { await api.updatePassword(e.target.p.value); e.target.reset(); toast('Пароль изменён'); }
@@ -281,9 +287,15 @@ export async function route() {
   const view = $('#view');
   if (!view) return;
   const [name = '', ...params] = location.hash.replace(/^#\/?/, '').split('/');
-  const routes = { ...(isTutor() ? tutorRoutes : familyRoutes), settings: settingsView };
-  const fn = routes[name] || routes[''];
-  const navName = routes[name] ? ({ student: 'students', hw: 'homework' }[name] ?? name) : '';
+  const routes = { ...Object.fromEntries(Object.entries(isTutor() ? tutorRoutes : familyRoutes).filter(([key]) => !["groups","studio"].includes(key))), settings: settingsView };
+  const catalogs = isTutor() || ctx.me.role==='student';
+  const drillBank = name==='trainer' && (!params[0] || ['oge','ege'].includes(params[0]));
+  const inBank = drillBank || name==='trainer' && (params[0]==='numbers'||/^\d/.test(params[0]));
+  if(inBank && params[0]==='numbers')params.shift();
+  const fn = catalogs && drillBank ? physicsBank : isLesson(name,params,ctx) ? lesson : catalogs && (name==='program'||inBank) ? directory : routes[name] || routes[''];
+  const studentMode = ctx.me.role==='student';
+  const section = {hw:'homework',lessons:'',theory:'videos',cards:'videos',materials:'videos',mock:'trainer',razminka:'trainer'};
+  const navName = catalogs && name==="program" ? (isTutor()?"courses":"videos") : studentMode && Object.hasOwn(section,name) ? section[name] : routes[name] ? ({ student: 'students', hw: 'homework' }[name] ?? name) : '';
   $$('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === navName));
   // Каждый переход рисует в свой контейнер: запоздавший ответ прошлого раздела попадёт в отключённый
   // контейнер и не перерисует уже открытый раздел (гонка при быстром переключении).
@@ -292,7 +304,23 @@ export async function route() {
   view.replaceChildren(box);
   mount(box, spinner());
   try {
-    await fn(box, params, ctx);
+    const tabs = studentMode && navName==='trainer' ? [['trainer','Каталог'],['trainer/practice','Практика'],['razminka','Тренировка'],['trainer/review','Повторение'],['mock','Пробники']] :
+      studentMode && navName==='videos' ? [['videos','Уроки'],['theory','Теория'],['program','Программа'],['materials','Материалы']] :
+      isTutor() && navName==='courses' ? [['courses','Управление'],['program','Программа'],['courses/editor','Темы курса']] :
+      isTutor() && navName==='trainer' ? [['trainer','Каталог'],['trainer/bank','Задания и варианты']] : null;
+    if(tabs){
+      const current=name==='courses'&&params[0]==='editor'?'courses/editor':name==='trainer' && params[0]==='review'?'trainer/review':name==='trainer'&&!inBank?(isTutor()?'trainer/bank':'trainer/practice'):name==='cards'?'theory':name;
+      mount(box,h`<nav class="mc-tabs">${tabs.map(([path,label])=>h`<a class="${path===current?'selected':''}" href="#/${path}">${label}</a>`)}</nav><div class="mc-body"></div>`);
+      await fn(box.lastElementChild,params,ctx);
+    }else await fn(box, params, ctx);
+    if(name==='theory' && params[0] && params[0]!=='topic'){
+      const tabs=box.querySelector('.tabs');
+      if(tabs){
+        const gallery=tabs.querySelector('a[href="#/theory"]');
+        if(gallery) gallery.href='#/theory/gallery';
+        tabs.insertAdjacentHTML('afterbegin','<a href="#/theory">Все темы</a>');
+      }
+    }
   } catch (e) {
     if (my !== routeSeq) return;
     console.error(e);

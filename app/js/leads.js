@@ -6,13 +6,13 @@ const STATUS = [
 ];
 const GRADE_CLS = { 2: 'bad', 3: 'warn', 4: 'info', 5: 'ok' };
 // ЕГЭ — прогноз в тестовых баллах, ОГЭ — оценка
-const isEge = (s) => s.subject === 'Профильная математика';
+const isEge = s => s.exam === 'ЕГЭ';
 const score = (s) => (isEge(s) ? `≈ ${s.result?.test} баллов` : `«${s.result?.grade}»`);
 const weak = (s) => (s.result?.items || []).filter((i) => !i.ok).map((i) => i.num);
 
 function message(s) {
   const w = weak(s);
-  return `Привет! Это Илья, репетитор по математике и физике. Посмотрел твою диагностику ${isEge(s) ? 'ЕГЭ' : 'ОГЭ'} по предмету «${s.subject}»: `
+  return `Привет! Это Илья, репетитор по физике. Посмотрел твою диагностику ${isEge(s) ? 'ЕГЭ' : 'ОГЭ'} по предмету «${s.subject}»: `
     + `прогноз ${score(s)}${w.length ? `, просели задания № ${w.join(', ')}` : ', ошибок нет — отличный результат'}. `
     + `${w.length ? 'Это закрывается за 2–3 недели. ' : ''}Давай разберём на бесплатном пробном занятии — 30 минут онлайн. `
     + 'Когда удобно: завтра или послезавтра вечером?';
@@ -50,7 +50,7 @@ export async function leadsPage(view, _p, ctx) {
             <span class="hint lead-date">${fmtDT(s.created_at)}</span>
           </div>
           <div class="lead-meta">Верно ${s.result?.correct} из ${s.result?.total}${w.length ? ` · слабые № ${w.join(', ')}` : ' · без ошибок'}</div>
-          <div class="lead-meta">${contact ? h`👤 <a href="${contact}" target="_blank" rel="noopener">${s.tg_username ? '@' + s.tg_username : (s.tg_name || 'профиль в Telegram')}</a>` : h`<span class="hint">Не перешёл в Telegram — контакта нет</span>`}</div>
+          <div class="lead-meta">${contact ? h`👤 <a href="${contact}" target="_blank" rel="noopener">${s.tg_username ? '@' + s.tg_username : (s.tg_name || 'Открыть Telegram')}</a>` : h`<span class="hint">Не перешёл в Telegram — контакта нет</span>`}</div>
           <div class="lead-actions">
             <select class="input lead-status" data-status aria-label="Статус">${STATUS.map(([k, l]) => h`<option value="${k}" ${s.lead_status === k ? 'selected' : ''}>${l}</option>`)}</select>
             ${contact ? h`<button class="btn btn-primary btn-sm" data-write>Скопировать сообщение и написать</button>` : ''}

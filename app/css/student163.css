@@ -1,0 +1,37 @@
+.focus163,.tasks163{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px;margin-block:16px}
+.focus163{grid-template-columns:repeat(2,minmax(0,1fr))}
+.focus163 section,.sheet163{display:flex;flex-direction:column;min-width:0;align-items:flex-start;overflow-wrap:anywhere;gap:12px;padding:clamp(18px,2.4vw,28px);border:1px solid var(--line);border-radius:24px;color:var(--text);background:var(--surface);text-decoration:none}
+.focus163 .lesson163{background:radial-gradient(ellipse at 115% 10%,#54baff66,transparent 58%),linear-gradient(125deg,#092f78,#075fca);color:#fff;border-color:transparent}
+.focus163 section>span{font-size:14px;font-weight:650;opacity:.92}
+.focus163 h2,.sheet163 h2{color:inherit;margin:0;font-size:clamp(22px,2.2vw,29px);line-height:1.16;letter-spacing:-.035em}
+.focus163 p,.sheet163 p{margin:0;color:var(--text-2);font-size:15px;line-height:1.5}
+.lesson163 p{color:#e1efff}
+.focus163 section>div{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-top:auto;padding-top:8px;width:100%}
+.focus163 section a,.filters163 a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;font-size:15px;font-weight:650;text-decoration:none}
+.focus163 .mc-call{background:white;color:#0b459f;margin:0;box-shadow:none}
+.focus163 .lesson163 a:not(.btn){color:white}
+.filters163{display:flex;flex-wrap:wrap;gap:8px;margin-block:18px}
+.filters163 a{gap:7px;padding:8px 14px;border:1px solid var(--line);background:var(--surface);border-radius:14px;color:var(--text)}
+.filters163 a[aria-current=page]{color:white;background:#075fc7;border-color:transparent}
+.filters163 b{font-variant-numeric:tabular-nums;opacity:.8}
+.sheet163 h2{font-size:21px}
+.sheet163 strong{margin-top:auto;color:var(--accent-strong);padding-top:16px;border-top:1px solid var(--line);width:100%}
+.sheet163:hover,.filters163 a:hover{border-color:var(--accent)}
+.student .mc-line{flex-wrap:wrap;gap:10px;overflow-wrap:anywhere}
+.student :is(.item-main,.card-head h2,.mc-line>div){min-width:0;overflow-wrap:anywhere}
+.student .card-head{flex-wrap:wrap}
+@media(max-width:760px){
+.focus163{grid-template-columns:minmax(0,1fr);gap:12px}
+.student .tabbar a{flex:1 1 0;padding-inline:0}
+.student .tabbar a.active{background:var(--accent-soft);border-radius:14px}
+.student .view{padding-bottom:calc(94px + env(safe-area-inset-bottom))}
+.filters163{gap:6px}
+.filters163 a{font-size:14px;padding:7px 10px}
+.student .item.item-link{flex-wrap:wrap}
+.student .item.item-link .item-main{flex:1 1 160px}
+}
+@media(max-width:420px){
+.focus163 section>div{gap:4px}
+.focus163 section a{width:100%}
+.student .tabbar{padding-inline:4px}
+}

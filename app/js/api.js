@@ -100,6 +100,7 @@ export function createApi(cfg) {
     // Сервер отдаёт максимум 1000 строк за раз: первая порция + число строк, остальные порции — параллельно.
     // Банк задач кэшируется на 5 минут (сбрасывается при любом изменении таблицы).
     select(table, opts = {}) {
+      if(table.startsWith('mc11_'))return fetchRows(table,opts);
       return cached(table, JSON.stringify(opts), () => fetchRows(table, opts));
     },
     // Одна страница + общее число строк по тем же фильтрам: { rows, count }. from/to — номера строк (с нуля, включительно)
@@ -118,6 +119,25 @@ export function createApi(cfg) {
         out.push(...d);
         if (d.length < 1000) return out;
       }
+    },
+    async courseSave(table,data,onConflict){
+      invalidate(table);
+      return ok(await sb.from(table).upsert(data,{onConflict}).select());
+    },
+    async courseFile(path){
+      return ok(await sb.storage.from('mc-course-v1').createSignedUrl(path,120)).signedUrl;
+    },
+    async addCourseFile(module_id,title,file,position){
+      const bucket=sb.storage.from('mc-course-v1');
+      const kind=file.type==='application/pdf'?'pdf':'card';
+      const object_path=module_id+'/'+crypto.randomUUID()+'.'+file.type.split('/')[1];
+      ok(await bucket.upload(object_path,file));
+      try{return await this.insert('course_resources',{module_id,title,kind,position,object_path});}
+      catch(e){throw Error('Файл загружен, но привязка не подтверждена. Проверьте Storage: '+object_path);}
+    },
+    async saveMeeting(lesson_id,url) {
+      invalidate('lesson_meetings');
+      return ok(await sb.from('lesson_meetings').upsert({lesson_id,url},{onConflict:'lesson_id'}).select().single());
     },
     async insertMany(table, rows) { invalidate(table); return ok(await sb.from(table).insert(rows).select()); },
     async insert(table, row) { invalidate(table); return ok(await sb.from(table).insert(row).select().single()); },

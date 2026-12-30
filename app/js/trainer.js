@@ -1,11 +1,11 @@
-// Банк задач ОГЭ (математика, физика) и ЕГЭ (профильная математика): банк (преподаватель), решение по номерам и варианты (ученик), статистика.
+// Physics task bank
 // Ответы и решения ученику приходят только из trainer_check — после его попытки.
 import {
   h, mount, $, $$, I, toast, modal, confirmDialog, fmtD, fmtDT, plural, empty, SUBJECTS, safeFileName, pageHero, subjLabel,
 } from './ui.js?v=202611091430';
 import { reviewCard } from './daily.js?v=202611091430';
 
-const MAX_NUM = { 'Математика': 25, 'Физика': 22, 'Профильная математика': 20 };
+const MAX_NUM = { 'Физика': 22 };
 const byId = (rows) => Object.fromEntries(rows.map((r) => [r.id, r]));
 const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
 const isStudent = (ctx) => ctx.me.role === 'student';
@@ -79,7 +79,7 @@ function taskForm(ctx, task, preset = {}) {
         <label class="field"><span>Баллы</span><input name="max_points" type="number" min="1" max="10" required value="${t.max_points}"></label>
       </div>
       <div class="row-2">
-        <label class="field"><span>Тема</span><input name="topic" value="${t.topic}" placeholder="Например: квадратные уравнения"></label>
+        <label class="field"><span>Тема</span><input name="topic" value="${t.topic}" placeholder="Например: законы Ньютона"></label>
         <label class="field"><span>Тип ответа</span><select name="answer_type">
           <option value="short" ${t.answer_type === 'short' ? 'selected' : ''}>Краткий (проверяется сам)</option>
           <option value="full" ${t.answer_type === 'full' ? 'selected' : ''}>Развёрнутый (проверяете вы)</option></select></label>
@@ -149,7 +149,7 @@ function parseCSV(text) {
   return rows;
 }
 const TEMPLATE = '﻿предмет;номер;тема;тип;баллы;условие;ответ;решение;источник\r\n'
-  + 'Математика;9;Линейные уравнения;краткий;1;"Найдите корень уравнения 3x − 7 = 11.";6;"3x = 18, x = 6";\r\n'
+
   + 'Физика;20;Тепловые явления;развёрнутый;3;"Какое количество теплоты нужно, чтобы нагреть 2 кг воды на 10 °C?";84 кДж;"Q = cmΔt = 4200·2·10 = 84 000 Дж";ФИПИ\r\n';
 
 function importForm(ctx) {
@@ -610,7 +610,7 @@ export async function trainerTutor(view, params, ctx) {
   if (tab === 'set') return tutorSetDetail(view, ctx, arg);
   const TABS = [['bank', 'Банк задач'], ['sets', 'Варианты'], ['results', 'Результаты учеников']];
   mount(view, h`
-    ${pageHero({ eyebrow: 'ОГЭ · ЕГЭ', title: 'Банк задач и ', accent: 'варианты', sub: 'ОГЭ — математика и физика, ЕГЭ — профильная математика. Краткие ответы проверяются автоматически, развёрнутые — в разделе «Проверка».' })}
+    ${pageHero({ eyebrow: 'ОГЭ · ЕГЭ', title: 'Банк задач и ', accent: 'варианты', sub: 'Краткие ответы проверяются автоматически, развёрнутые — в разделе «Проверка».' })}
     <nav class="tabs">${TABS.map(([t, l]) => h`<a href="#/trainer${t === 'bank' ? '' : '/' + t}" class="${t === tab ? 'on' : ''}">${l}</a>`)}</nav>
     <div id="tab-body">${h`<div class="loading-block"><span class="spin"></span></div>`}</div>`);
   if (tab === 'sets') return tutorSets(view, ctx);
@@ -690,11 +690,11 @@ async function familyHome(view, ctx) {
   ]);
   const subs = (student?.subjects?.length ? student.subjects : SUBJECTS).filter((s) => counts.some((c) => c.subject === s));
   mount(view, h`
-    ${pageHero({ eyebrow: 'Банк задач', title: isStudent(ctx) ? 'Решай и ' : 'Банк задач: ', accent: isStudent(ctx) ? 'тренируйся' : student?.name || '',
+    ${pageHero({ eyebrow: 'Банк задач', title: isStudent(ctx) ? 'Задачи по ' : 'Банк задач: ', accent: isStudent(ctx) ? 'физике' : student?.name || '',
       sub: isStudent(ctx) ? 'Краткий ответ проверяется сразу, после попытки откроется решение.' : 'Здесь видно, какие номера получаются, а какие нужно подтянуть.' })}
-    ${isStudent(ctx) ? h`<a class="g-goal rz-link" href="#/razminka"><span class="g-goal-ico">⚡</span><div><span class="g-label">Тренировка навыков · 60 секунд</span>
-      <b>Перед задачами — минута на счёт, дроби и формулы</b></div><span class="btn btn-primary g-goal-btn">Начать →</span></a>` : ''}
-    ${reviewCard(srs)}
+    <div class="bank-actions">${isStudent(ctx) ? h`<a class="g-goal rz-link" href="#/razminka"><span class="g-goal-ico">⚡</span><div><span class="g-label">Тренировка навыков · 60 секунд</span>
+      <b>Формулы и единицы СИ</b></div><span class="btn btn-primary g-goal-btn">Начать →</span></a>` : ''}
+    ${reviewCard(srs)}</div>
     <div class="section-head"><h2>Задано преподавателем</h2></div>
     ${sets.length ? h`<div class="list card">${sets.map((s) => {
       const done = new Set(attempts.filter((a) => a.set_id === s.id).map((a) => a.task_id)).size, n = s.task_ids.length;

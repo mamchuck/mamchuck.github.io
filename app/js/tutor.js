@@ -1,3 +1,4 @@
+import {blitz} from './blitz.js';
 // Кабинет преподавателя
 import {
   h, mount, $, $$, I, toast, modal, confirmDialog, fmtDT, fmtD, fmtDay, dayKey, toLocalInput,
@@ -13,20 +14,27 @@ import { loadGame, gameBlock, tutorClaims, bindTutorClaims } from './game.js?v=2
 import { loadDrill, drillBlock } from './drill.js?v=202611091430';
 import { mockProgress, mockTutorView, bindMockProgress } from './mock.js?v=202611091430';
 import { cardsPage } from './cards.js?v=202611091430';
-import { studyPage } from './study.js?v=202611091430';
+import { studyPage } from './study.js?v=2026122511';
 import { theoryPage } from './theory.js?v=202611091430';
 import { leadsPage } from './leads.js?v=202611091430';
 
+import {courseAdmin} from './courses.js?v=40';
+import {studio} from './landing.js?v=167';
+import {groups} from './groups.js';
 export const tutorNav = [
+
   { path: '', label: 'Главная', icon: I.home },
-  { path: 'leads', label: 'Заявки', icon: I.inbox },
   { path: 'students', label: 'Ученики', icon: I.users },
-  { path: 'schedule', label: 'Расписание', icon: I.calendar },
+  { path: 'groups', label: 'Группы', icon: I.users },
   { path: 'review', label: 'Проверка', icon: I.check },
+  { path: 'schedule', label: 'Расписание', icon: I.calendar },
+  { path: 'courses', label: 'Курсы', icon: I.book },
   { path: 'trainer', label: 'Банк задач', short: 'Задачи', icon: I.target },
   { path: 'library', label: 'Библиотека', icon: I.folder },
   { path: 'theory', label: 'Теория', icon: I.theory, hl: true },
   { path: 'study', label: 'Повторение', icon: I.book },
+  { path: 'leads', label: 'Заявки', icon: I.inbox },
+  { path: 'studio', label: 'Лендинг', icon: I.settings },
 ];
 
 const arr = (v) => (v == null ? [] : [].concat(v));
@@ -121,7 +129,7 @@ function lessonForm(ctx, { students, studentId, lesson, at }) {
       </div>`}
       ${lesson?.series_id ? h`<p class="hint">🔁 Занятие из повторяющейся серии.</p>` : ''}
       <label class="field"><span>Предмет</span><select name="subject">${subjectOptions(st?.subjects, lesson?.subject)}</select></label>
-      <label class="field"><span>Тема</span><input name="topic" value="${lesson?.topic || ''}" placeholder="Например: квадратные уравнения"></label>
+      <label class="field"><span>Тема</span><input name="topic" value="${lesson?.topic || ''}" placeholder="Например: законы Ньютона"></label>
       <label class="field"><span>План (видите только вы)</span><textarea name="plan" rows="3">${lesson?.plan || ''}</textarea></label>
       <div class="divider"><span>Материалы урока — увидит ученик</span></div>
       ${filesInput('files', 'Загрузить файлы (презентация, конспект)')}
@@ -387,6 +395,7 @@ function lessonCard(l, studentName) {
       <div class="actions">
         ${l.status === 'planned' ? h`<button class="btn btn-primary btn-sm" data-conduct="${l.id}">Провести урок</button>` : ''}
         ${l.status === 'done' ? h`<button class="btn btn-ghost btn-sm" data-report="${l.id}">Отчёт</button>` : ''}
+        ${l.status==='planned'?h`<button class="btn btn-soft btn-sm" data-meeting="${l.id}">Телемост</button>`:''}
         <button class="btn btn-ghost btn-sm" data-ledit="${l.id}">Изменить</button>
         ${l.status === 'planned' ? h`<button class="btn btn-ghost btn-sm" data-lcancel="${l.id}">Отменить</button>` : ''}
       </div>
@@ -398,6 +407,7 @@ function bindLessons(view, ctx, lessons, students) {
   const L = byId(lessons);
   $$('[data-conduct]', view).forEach((b) => b.addEventListener('click', () => conductLesson(ctx, L[b.dataset.conduct])));
   $$('[data-report]', view).forEach((b) => b.addEventListener('click', () => reportForm(ctx, L[b.dataset.report])));
+  $$('[data-meeting]',view).forEach(b=>b.onclick=()=>editMeeting(ctx,L[b.dataset.meeting]));
   $$('[data-ledit]', view).forEach((b) => b.addEventListener('click', () => lessonForm(ctx, { students, lesson: L[b.dataset.ledit] })));
   $$('[data-lcancel]', view).forEach((b) => b.addEventListener('click', () =>
     confirmDialog('Отменить это занятие?', async () => { await ctx.api.update('lessons', b.dataset.lcancel, { status: 'cancelled' }); toast('Занятие отменено'); ctx.refresh(); }, 'Отменить занятие')));
@@ -460,37 +470,107 @@ async function dashboard(view, _p, ctx) {
   mountTelegramBanner(view, ctx);
 }
 
-async function studentsPage(view, _p, ctx) {
-  const students = await ctx.api.select('students', { order: 'name' });
-  const render = (q = '', st = 'active') => {
-    const list = students.filter((s) => (st === 'all' || s.status === st) && s.name.toLowerCase().includes(q.toLowerCase()));
-    mount($('#slist', view), list.length ? h`${list.map((s) => h`<a class="student-card card" href="#/student/${s.id}">
-        <span class="avatar avatar-lg">${s.name[0]}</span>
-        <div class="item-main"><div class="item-title">${s.name}</div>
-          <div class="item-meta">${s.grade ? `${s.grade} класс · ` : ''}${s.subjects.join(', ')}</div></div>
-      </a>`)}` : empty(students.length ? 'Никого не найдено' : 'Добавьте первого ученика', I.users));
+function journal165(list,work,subs,progress) {
+  const submitted=new Map(subs.map(s=>[s.homework_id,s]));
+  return h`<section class="roll165"><div><span>Ученик</span><span>Сдано ДЗ</span><span>На проверке</span><span>Средняя оценка</span><span>Уроков пройдено</span></div>
+    ${list.map(s=>{
+      const tasks=work.filter(x=>x.student_id===s.id&&x.subject==='Физика');
+      const answers=tasks.map(x=>submitted.get(x.id)).filter(Boolean);
+      const grades=answers.filter(x=>x.reviewed_at&&x.grade!=null).map(x=>Number(x.grade)).filter(Number.isFinite);
+      const avg=grades.length?(grades.reduce((sum,n)=>sum+n,0)/grades.length).toLocaleString('ru-RU',{maximumFractionDigits:1}):'—';
+      const count=progress.filter(x=>x.student_id===s.id&&x.completed).length;
+      return h`<a href="#/student/${s.id}/homework"><b>${s.name}</b>
+      <span><small>Сдано ДЗ</small>${answers.length} / ${tasks.length}</span>
+      <span><small>На проверке</small>${answers.filter(x=>!x.reviewed_at).length}</span>
+      <span><small>Средняя оценка</small>${avg}</span>
+      <span><small>Уроков пройдено</small>${count}</span></a>`;
+    })}
+  </section>`;
+}
+
+async function assign165(ctx,students,data) {
+  if(ctx.me.role!=='tutor')throw Error('Нет доступа');
+  const ids=new Set([].concat(data.student||[]));
+  const recipients=students.filter(s=>ids.has(s.id)&&s.status==='active');
+  if(!recipients.length||recipients.length!==ids.size)throw Error('Проверьте получателей');
+  if(!data.title?.trim())throw Error('Укажите название');
+  const due=dueValue(data.due);
+  if(!due||Date.parse(due)<=Date.now())throw Error('Укажите будущий срок сдачи');
+  const rows=recipients.map(s=>({student_id:s.id,subject:'Физика',title:data.title.trim(),description:data.description||'',due_at:due}));
+  await ctx.api.insertMany('homework',rows);
+  return rows.length;
+}
+
+function bulk165(ctx,list,group,onSave) {
+  const active=list.filter(s=>s.status==='active');
+  if(!active.length)return toast('В выборке нет занимающихся учеников','error');
+  const box=modal({title:'Выдать домашку',submit:'Выдать',body:h`
+    <label class="field"><span>Название</span><input name="title" required maxlength="140" placeholder="Например, графики движения"></label>
+    <label class="field"><span>Что нужно сделать</span><textarea rows="3" name="description"></textarea></label>
+    <label class="field"><span>Сдать до 20:00 по вашему времени</span><input type="date" name="due" required value="${dueInput(Date.now()+3*864e5)}"></label>
+    <b>${group?.title||'Выбранные ученики'} · <span data-total></span></b>
+    <div class="members165">${active.map(s=>h`<label class="pick165"><input type="checkbox" name="student" value="${s.id}" ${group?'checked':''}>${s.name}</label>`)}</div>`,
+    onSubmit:async d=>{
+      const n=await assign165(ctx,active,d);
+      onSave();toast('Задание выдано · '+n);
+    }});
+  const update=()=>{
+    const n=box.el.querySelectorAll('[name=student]:checked').length;
+    box.el.querySelector('[data-total]').textContent=n+' из '+active.length;
+    box.el.querySelector('[type=submit]').disabled=!n;
   };
-  mount(view, h`
-    ${pageHero({ eyebrow: 'Ученики', title: 'Мои ', accent: 'ученики', actions: h`<button class="btn btn-primary" id="add">${I.plus}<span>Ученик</span></button>` })}
-    <div class="toolbar">
-      <input type="search" id="q" placeholder="Поиск по имени" aria-label="Поиск">
-      <select id="st" aria-label="Статус"><option value="active">Занимаются</option><option value="paused">На паузе</option><option value="finished">Закончили</option><option value="all">Все</option></select>
-    </div>
-    <div id="slist" class="cards"></div>`);
+  box.el.addEventListener('change',update);
+  update();
+}
+
+async function studentsPage(view, _p, ctx) {
+  const [students,teams,members]=await Promise.all(['students','course_groups','course_group_members'].map(t=>ctx.api.select(t,t==='students'?{order:'name'}:{})));
+  let mode='cards',data=null,serial=0;
+  mount(view,h`
+    ${pageHero({eyebrow:'Ученики',title:'Мои ',accent:'ученики',actions:h`<button class="btn btn-soft" id="issue">Выдать ДЗ</button><button class="btn btn-primary" id="add">${I.plus}<span>Ученик</span></button>`})}
+    <div class="tools165"><input type="search" id="q" placeholder="Поиск по имени" aria-label="Поиск по имени">
+    <select id="group165" aria-label="Группа"><option value="">Все группы</option>${teams.map(g=>h`<option value="${g.id}">${g.title}</option>`)}</select>
+    <select id="st" aria-label="Статус"><option value="active">Занимаются</option><option value="paused">На паузе</option><option value="finished">Закончили</option><option value="all">Все</option></select>
+    <div class="view165"><button data-mode="cards">Карточки</button><button data-mode="journal">Журнал</button></div></div>
+    <div id="slist"></div>`);
+  const group=()=>$('#group165',view).value;
+  const filtered=()=>{
+    const q=$('#q',view).value.trim().toLowerCase(),st=$('#st',view).value,g=group();
+    return students.filter(s=>s.subjects?.includes('Физика')&&(st==='all'||s.status===st)&&s.name.toLowerCase().includes(q)&&(!g||members.some(m=>m.group_id===g&&m.student_id===s.id)));
+  };
+  const render=async()=>{
+    const token=++serial,list=filtered(),out=$('#slist',view);
+    for(const b of $$('[data-mode]',view))b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
+    $('#issue',view).disabled=!list.some(s=>s.status==='active');
+    if(!list.length)return mount(out,empty(students.length?'Никого не найдено':'Добавьте первого ученика',I.users));
+    if(mode==='cards')return mount(out,h`${list.map(s=>h`<a class="student-card card" href="#/student/${s.id}"><span class="avatar avatar-lg">${s.name[0]}</span><div class="item-main"><div class="item-title">${s.name}</div><div class="item-meta">${s.grade?s.grade+' класс · ':''}Физика</div></div></a>`)}`);
+    mount(out,h`<p role="status">Загружаем журнал…</p>`);
+    try{
+      data??=Promise.all(['homework','submissions','lesson_progress'].map(t=>ctx.api.select(t)));
+      const rows=await data;
+      if(token===serial)mount(out,journal165(list,...rows));
+    }catch{
+      data=null;
+      if(token===serial)mount(out,h`<p>Журнал недоступен. <a href="#/review">К проверке работ →</a></p>`);
+    }
+  };
+  $('#q',view).oninput=render;
+  $('#st',view).onchange=render;
+  $('#group165',view).onchange=render;
+  for(const b of $$('[data-mode]',view))b.onclick=()=>{mode=b.dataset.mode;render()};
+  $('#add',view).onclick=()=>studentForm(ctx);
+  $('#issue',view).onclick=()=>bulk165(ctx,filtered(),teams.find(g=>g.id===group()),()=>{data=null;render()});
   render();
-  $('#q', view).addEventListener('input', () => render($('#q', view).value, $('#st', view).value));
-  $('#st', view).addEventListener('change', () => render($('#q', view).value, $('#st', view).value));
-  $('#add', view).addEventListener('click', () => studentForm(ctx));
 }
 
 const TABS = [
-  ['', 'Обзор'], ['lessons', 'Занятия'], ['board', 'Доска'], ['homework', 'ДЗ'], ['materials', 'Материалы'],
+  ['', 'Обзор'], ['lessons', 'Занятия'], ['homework', 'ДЗ'], ['materials', 'Материалы'],
   ['progress', 'Прогресс'], ['notes', 'Заметки'], ['access', 'Доступ'],
 ];
 
 async function studentPage(view, [id, tab = ''], ctx) {
   const { api } = ctx;
-  if (tab === 'payments') { location.hash = `#/student/${id}`; return; }   // старые ссылки из бота: раздел оплат убран
+  if (tab === 'payments' || tab === 'board') { location.hash = `#/student/${id}`; return; }   // старые ссылки из бота: раздел оплат убран
   const [s] = await api.select('students', { eq: { id } });
   if (!s) { mount(view, empty('Ученик не найден', I.users)); return; }
   const shell = (content) => h`
@@ -633,17 +713,6 @@ async function studentPage(view, [id, tab = ''], ctx) {
     $$('[data-pedit]', view).forEach((b) => b.addEventListener('click', () => progressForm(ctx, s, R[b.dataset.pedit])));
   }
 
-  if (tab === 'board') {
-    // Доска открывается отдельной страницей на весь экран (board/): там же, где и у ученика
-    const url = `../board/?s=${id}`;
-    done(h`<section class="card bd-launch">
-      <div class="bd-launch-ico">${I.board}</div>
-      <div><h2>Доска</h2><p class="muted">Открывается на весь экран — у вас и у ученика одно и то же поле. Всё сохраняется само.</p></div>
-      <div class="bd-launch-cta"><a class="btn btn-primary" href="${url}" target="_blank" rel="noopener">Открыть доску</a><a class="btn btn-ghost" href="${url}">В этой вкладке</a></div>
-    </section>`);
-    return;
-  }
-
   if (tab === 'notes') {
     const notes = await api.select('private_notes', { eq: { student_id: id }, order: 'created_at', asc: false });
     done(h`
@@ -706,7 +775,7 @@ const WD = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
 const HOUR_PX = 56;
 const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const hhmm = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-const subjCls = (s) => ({ 'Математика': 'math', 'Физика': 'phys', 'Профильная математика': 'ege' }[s] || 'other');
+const subjCls = () => 'phys';
 function mondayOf(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
 function parseDay(s) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
 function weekTitle(mon) {
@@ -794,7 +863,7 @@ async function scheduleWeek(view, ctx, dayParam) {
     e.stopPropagation();
     const l = L[b.dataset.ev];
     const m = modal({ title: `${S[l.student_id]?.name || 'Занятие'} · ${l.subject}`, body: h`<div class="list">${lessonCard(l, S[l.student_id]?.name)}</div>` });
-    $$('[data-conduct],[data-report],[data-ledit],[data-lcancel]', m.el).forEach((x) => x.addEventListener('click', () => m.close(), { capture: true }));
+    $$('[data-conduct],[data-report],[data-meeting],[data-ledit],[data-lcancel]', m.el).forEach((x) => x.addEventListener('click', () => m.close(), { capture: true }));
     bindLessons(m.el, ctx, [l], students);
   }));
   $$('.wk-col', view).forEach((c) => c.addEventListener('click', (e) => {
@@ -858,15 +927,45 @@ async function reviewPage(view, _p, ctx) {
     <button class="btn btn-${s.reviewed_at ? 'ghost' : 'primary'} btn-sm" data-rev="${s.id}">${s.reviewed_at ? 'Открыть' : 'Проверить'}</button></div>`;
   mount(view, h`
     ${pageHero({ eyebrow: 'Проверка', title: 'Домашние ', accent: 'работы' })}
+    <div class="tools165"><input type="search" id="review165" placeholder="Имя ученика или название работы" aria-label="Поиск по работам"></div><p id="none165" hidden>Работ по этому запросу нет</p>
     <div class="section-head"><h2>Ждут проверки · ${pending.length}</h2></div>
     ${pending.length ? h`<div class="list card">${pending.map(row)}</div>` : empty('Все работы проверены', I.check)}
     <div id="oge-review"></div>
     ${recent.length ? h`<div class="section-head"><h2>Недавно проверенные</h2></div><div class="list card">${recent.map(row)}</div>` : ''}`);
   trainerReviewBlock(ctx).then((b) => { const el = $('#oge-review', view); if (b && el) { mount(el, b.html); b.bind(el); } });
+  $('#review165',view).oninput=e=>{
+    const term=e.target.value.trim().toLowerCase();
+    let found=0;
+    for(const b of $$('[data-rev]',view)){
+      const row=b.closest('.item');
+      row.hidden=!row.querySelector('.item-main').textContent.toLowerCase().includes(term);
+      if(!row.hidden)found++;
+    }
+    $('#none165',view).hidden=!term||!!found;
+  };
   const SB = byId(subs);
   $$('[data-rev]', view).forEach((b) => b.addEventListener('click', () => {
     const s = SB[b.dataset.rev]; reviewForm(ctx, H[s.homework_id], s, S[s.student_id]?.name);
   }));
 }
 
-export const tutorRoutes = { mock: mockTutorView, study: studyPage, theory: theoryPage, cards: cardsPage, leads: leadsPage, trainer: trainerTutor, library: libraryPage, '': dashboard, students: studentsPage, student: studentPage, schedule: schedulePage, review: reviewPage };
+export const tutorRoutes = { groups, studio, courses: courseAdmin, mock: mockTutorView, study: studyPage, theory: theoryPage, cards: cardsPage, leads: leadsPage, trainer: trainerTutor, library: libraryPage, '': dashboard, students: studentsPage, student: studentPage, schedule: schedulePage, review: reviewPage };
+
+async function editMeeting(ctx,l){
+  try{
+    const [saved]=await ctx.api.select('lesson_meetings',{eq:{lesson_id:l.id}});
+    modal({title:'Яндекс Телемост',body:h`<p>${l.subject} · ${fmtDT(l.starts_at)}</p>
+      <label class="field"><span>Ссылка на встречу</span><input type="url" required name="meeting" value="${saved?.url||''}" placeholder="https://telemost.yandex.ru/j/…"></label>
+      <label class="field"><span>Допуск к встрече</span><select name="gate"><option value="">Без мини-теста</option>${Object.entries(blitz).map(([id,[title]])=>h`<option value="${id}" ${saved?.gate===id?'selected':''}>${title} · 3 из 3</option>`)}</select></label>
+      <p class="hint">Выберите открытую тему. Зачёт по ней действует для всех встреч с этим тестом. Повторные попытки без ограничений.</p>
+      ${saved?h`<label class="switch"><input type="checkbox" name="unlink"><span>Отвязать встречу от занятия</span></label>`:''}`,
+      onSubmit:async d=>{
+        if(d.unlink) await ctx.api.removeWhere('lesson_meetings',{lesson_id:l.id});
+        else{
+          if(!/^https:\/\/telemost\.yandex\.(ru|com)\/j\/[\w-]+$/.test(d.meeting))throw Error('Скопируйте ссылку Телемоста вида https://telemost.yandex.ru/j/123');
+          await ctx.api.saveMeeting(l.id,d.meeting,d.gate);
+        }
+        toast(d.unlink?'Встреча отвязана':'Ссылка сохранена');
+      }});
+  }catch{toast('Не удалось загрузить встречу. Проверьте подключение и миграцию 055.','error');}
+}

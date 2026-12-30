@@ -76,7 +76,7 @@ function roadmap(map, subject, linkFor) {
   const paths = pts.slice(1).map((b, i) => `<path d="${seg(pts[i], b)}" class="g-path ${litPt(pts[i]) && litPt(b) ? 'lit' : ''}"/>`).join('');
   const gold = nodes.filter((n) => n.status === 'done').length;
   const stars = nodes.reduce((s, n) => s + (n.level || 0), 0);
-  const exam = subject === 'Профильная математика' ? 'ЕГЭ' : 'ОГЭ';
+  const exam = 'ОГЭ';
 
   return h`<section class="card g-map">
     <div class="g-map-head"><h3>${subject}: путь к ${exam}</h3>
@@ -117,16 +117,16 @@ function bigNode(p, H, linkFor, isFocus) {
 // ---------- 🎟 Награды ----------
 function rewards(list, best, canClaim) {
   return h`<section class="g-rewards">
-    <div class="section-head"><h2>Награды за серию</h2><span class="hint">открываются по рекорду серии</span></div>
+    <div class="section-head"><h2>Награды за серию</h2><span class="hint">По лучшей серии</span></div>
     <div class="g-reward-grid">${list.map((r) => {
       const pct = Math.min(100, Math.round((100 * best) / r.need));
-      return h`<div class="card g-reward ${r.unlocked ? 'open' : ''} ${r.claim ? 'claimed' : ''}">
-        <div class="g-reward-ico">${r.icon}</div>
+      return h`<div class="card g-reward ${r.id === 'call35' ? 'personal-call' : ''} ${r.unlocked ? 'open' : ''} ${r.claim ? 'claimed' : ''}">
+        <div class="milestone"><strong>${r.need} ${word(r.need, 'день', 'дня', 'дней')}</strong><span>${r.unlocked ? 'Открыто' : best + ' / ' + r.need}</span></div>
         <b>${r.title}</b>
         <p class="muted small">${r.description}</p>
         ${r.claim ? h`<span class="badge ${r.claim === 'declined' ? 'bad' : 'info'}">${CLAIM_LABEL[r.claim]}</span>`
           : r.unlocked ? (canClaim ? h`<button class="btn btn-primary btn-sm" data-claim="${r.id}">Забрать</button>` : h`<span class="badge info">Открыта</span>`)
-          : h`<div class="g-bar sm"><i style="width:${pct}%"></i></div><span class="hint">${r.need} ${word(r.need, 'день', 'дня', 'дней')} подряд · осталось ${r.need - best}</span>`}
+          : h`<div class="g-bar sm"><i style="width:${pct}%"></i></div><span class="hint">До награды ещё ${r.need - best} ${word(r.need-best,'день','дня','дней')}</span>`}
       </div>`;
     })}</div>
   </section>`;
@@ -194,16 +194,17 @@ export function gameBlock(state, { canClaim = false, studentId = '', afterGoal =
   return h`<div class="g-wrap">
     <div class="g-top">${streakCard(state.streak)}${levelCard(state.xp)}</div>
     ${nextGoal(state.map, linkFor, canClaim)}
+    ${rewards(state.rewards, state.streak.best, canClaim)}
     ${afterGoal}
     ${subjects.map((s) => roadmap(state.map, s, linkFor))}
-    ${rewards(state.rewards, state.streak.best, canClaim)}
+
   </div>`;
 }
 
 export function bindGame(root, ctx, rerender) {
   $$('[data-claim]', root).forEach((b) => b.addEventListener('click', async () => {
     b.disabled = true;
-    try { await ctx.api.rpc('game_claim', { p_reward: b.dataset.claim }); toast('Награда твоя! Преподаватель получил уведомление'); rerender(); }
+    try { await ctx.api.rpc('game_claim', { p_reward: b.dataset.claim }); toast(ctx.api.demo ? 'Заявка сохранена в демо' : 'Заявка отправлена преподавателю'); rerender(); }
     catch (e) { toast(e.message, 'error'); b.disabled = false; }
   }));
 }
