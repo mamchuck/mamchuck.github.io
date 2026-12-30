@@ -5,8 +5,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/ https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/ https://mc.yandex.ru https://mc.yandex.com 'sha256-Yz1LgdxFv8V1Nb5KNTbLVNo9XEyGj4k2dklOA2xhfc0='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://bjnnazomdmhlvrxdqdbu.supabase.co https://mc.yandex.ru https://mc.yandex.com; media-src 'self' blob: https://bjnnazomdmhlvrxdqdbu.supabase.co; connect-src 'self' https://bjnnazomdmhlvrxdqdbu.supabase.co wss://bjnnazomdmhlvrxdqdbu.supabase.co https://mc.yandex.ru https://mc.yandex.com; object-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'self'; frame-src 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Подготовка к ОГЭ и ЕГЭ по математике и физике онлайн | mamchuck</title>
-  <meta name="description" content="Подготовка к ОГЭ и ЕГЭ по математике и физике онлайн. Бесплатная диагностика за 12 минут и бесплатное пробное занятие, план по слабым заданиям, отчёт родителям каждую неделю.">
+  <title>Подготовка к ОГЭ и ЕГЭ по физике онлайн | mamchuck</title>
+  <meta name="description" content="Подготовка к ОГЭ и ЕГЭ по физике онлайн. Бесплатная диагностика за 12 минут и бесплатное пробное занятие, план по слабым заданиям, отчёт родителям каждую неделю.">
   <meta name="yandex-verification" content="164c3cf0af7e490d">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="mamchuck">
@@ -14,7 +14,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta property="og:title" content="Подготовка к ОГЭ и ЕГЭ, где виден каждый шаг">
+  <meta property="og:title" content="Физика для ОГЭ и ЕГЭ с Ильёй Мамчуком">
   <meta property="og:description" content="Бесплатная диагностика за 12 минут: прогноз оценки, слабые задания и план до экзамена.">
   <meta name="theme-color" content="#f3f7fb" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0c131c" media="(prefers-color-scheme: dark)">
@@ -25,10 +25,13 @@
     try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}
   </script>
   <link rel="preload" href="fonts/golos-text-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="app/css/style.css?v=202611091430">
+  <link rel="stylesheet" href="mc15/base.css?v=202611091430">
   <link rel="stylesheet" href="landing.css?v=202611091430">
   <link rel="stylesheet" href="v2.css?v=202611091430">
-</head>
+<link rel="stylesheet" href="/mc14/landing.css?v=14">
+<link rel="stylesheet" href="/mc15/course.css">
+<script defer src="/mc15/course.js?v=167"></script>
+<link rel="stylesheet" href="/mc16/models.css"><link rel="stylesheet" href="bank/bank.css"><script type="module" src="/mc16/content.js"></script></head>
 <body class="landing n-page">
   <!-- Линейные иконки: один набор на страницу -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -55,10 +58,11 @@
     <a href="./" class="brand" aria-label="mamchuck — на главную"><span class="logo logo-outline" aria-hidden="true"><span>M<sup>2</sup></span></span><span class="brand-name">mamchuck</span></a>
     <nav><div class="l-dd"><a href="#bank" class="l-nav-bank">Банк задач<span class="n-wide"> ОГЭ и ЕГЭ</span><svg class="l-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       <div class="l-dd-panel">
-        <a href="oge/matematika/"><span class="l-dd-ico"><svg><use href="#i-ruler"/></svg></span><span><b>ОГЭ · Математика</b><small>задания 1–25</small></span></a>
-        <a href="oge/fizika/"><span class="l-dd-ico"><svg><use href="#i-atom"/></svg></span><span><b>ОГЭ · Физика</b><small>задания 1–22</small></span></a>
-        <a href="ege/profil/"><span class="l-dd-ico"><svg><use href="#i-trend"/></svg></span><span><b>ЕГЭ · Профильная математика</b><small>задания 1–20</small></span></a>
-        <a href="razminka/" class="l-dd-skill"><span class="l-dd-ico"><svg><use href="#i-bolt"/></svg></span><span><b>Тренировка навыков</b><small>счёт и формулы за 60 секунд</small></span></a>
+
+        <a href="bank/#oge"><span class="l-dd-ico"><svg><use href="#i-atom"/></svg></span><span><b>ОГЭ · Физика</b><small>9 класс</small></span></a>
+        <a href="bank/#ege"><span class="l-dd-ico"><svg><use href="#i-trend"/></svg></span><span><b>ЕГЭ · Физика</b><small>10 класс</small></span></a>
+
+        <a href="https://mamchuck.ru/razminka/" class="l-dd-skill"><span class="l-dd-ico"><svg><use href="#i-bolt"/></svg></span><span><b>Тренировка навыков</b><small>счёт и формулы за 60 секунд</small></span></a>
       </div></div><a href="#how">Как проходит</a><a href="#platform">Платформа</a><a href="#price">Цены</a><a href="#faq">Вопросы</a></nav>
     <a href="app/" class="btn btn-ghost">Войти</a>
   </header>
@@ -75,16 +79,14 @@
         </svg>
       </div>
       <div class="l-hero-text">
-        <span class="l-chip">● Онлайн · математика и физика · ОГЭ и ЕГЭ</span>
-        <h1>Подготовка к ОГЭ и ЕГЭ, <span class="l-accent">где виден каждый шаг</span></h1>
+        <span class="l-chip">● Онлайн · физика · ОГЭ и ЕГЭ</span>
+        <h1>Физика для ОГЭ и ЕГЭ <span class="l-accent">с Ильёй Мамчуком</span></h1>
         <p class="l-lead">Начните с бесплатной диагностики: за 12 минут покажу прогноз оценки или баллов и что подтянуть в первую очередь. Дальше — план, занятия онлайн и прогресс, который видят и ученик, и родитель.</p>
         <div class="l-cta">
-          <a href="diag/" class="btn btn-lg l-cta-main" data-goal="diag_open"><span class="l-cta-text">Пройти диагностику</span><span class="l-cta-pill">12 мин</span><span class="l-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+          <a href="https://mamchuck.ru/diag/?s=f" class="btn btn-lg l-cta-main" data-goal="diag_open"><span class="l-cta-text">Пройти диагностику</span><span class="l-cta-pill">12 мин</span><span class="l-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
           <a href="https://t.me/mamchuck_bot" class="btn btn-ghost btn-lg" data-goal="trial_click">Бесплатное пробное</a>
         </div>
-        <div class="n-pick" aria-label="Сразу к диагностике по предмету"><span>Или сразу:</span>
-          <a href="diag/?s=m" data-goal="diag_open">Математика ОГЭ</a><a href="diag/?s=f" data-goal="diag_open">Физика ОГЭ</a><a href="diag/?s=p" data-goal="diag_open">Профиль ЕГЭ</a>
-        </div>
+
         <ul class="l-trust">
           <li>Без регистрации</li>
           <li>Пробное занятие — бесплатно</li>
@@ -93,14 +95,14 @@
       </div>
 
       <div class="l-preview card" aria-label="Пример результата диагностики">
-        <div class="l-preview-head"><span class="hint">Пример результата</span><span class="l-badge">Математика</span></div>
+        <div class="l-preview-head"><span class="hint">Пример результата</span><span class="l-badge">Физика</span></div>
         <div class="l-ring"><div><b>4</b><small>прогноз</small></div></div>
-        <p class="l-preview-score">Верно <b>7 из 10</b> · ≈ <b>17 из 31</b> баллов</p>
+        <p class="l-preview-score">Верно <b>7 из 10</b></p>
         <div class="l-cells">
           <i class="ok">6</i><i class="ok">8</i><i class="bad">9</i><i class="ok">10</i><i class="ok">12</i>
           <i class="bad">13</i><i class="ok">15</i><i class="ok">16</i><i class="ok">17</i><i class="bad">18</i>
         </div>
-        <p class="l-preview-note">Подтянуть: <b>уравнения</b>, <b>неравенства</b>, <b>задачи на клетках</b></p>
+        <p class="l-preview-note">Подтянуть: <b>силы</b>, <b>давление</b>, <b>графики движения</b></p>
       </div>
     </section>
 
@@ -110,17 +112,17 @@
       <div class="l-bank-head">
         <span class="l-chip">● Бесплатно · без регистрации</span>
         <h2>Банк задач <span class="l-bank-grad">ОГЭ и ЕГЭ</span></h2>
-        <p class="l-lead">Почти 10 000 задач по номерам экзамена: ответ проверяется сразу, после — подробное решение. Вторая часть — с эталонным оформлением по критериям.</p>
+        <p class="l-lead">Выбери экзамен и тему. Реши задачу, проверь ответ и открой пошаговый разбор.</p>
       </div>
       <div class="l-bank-grid">
-        <a class="l-exam" href="oge/matematika/" data-goal="bank_open" data-n="25"><span class="l-exam-tag">ОГЭ · 9 класс</span><span class="l-exam-ico"><svg><use href="#i-ruler"/></svg></span>
-          <b>Математика</b><span class="l-exam-sub">Задания 1–25: практические задачи с планами и картами, алгебра, геометрия и вторая часть</span><span class="l-exam-go">Решать задачи →</span></a>
-        <a class="l-exam" href="oge/fizika/" data-goal="bank_open" data-n="22"><span class="l-exam-tag">ОГЭ · 9 класс</span><span class="l-exam-ico"><svg><use href="#i-atom"/></svg></span>
-          <b>Физика</b><span class="l-exam-sub">Задания 1–22: механика, тепло, электричество, оптика и расчётные задачи</span><span class="l-exam-go">Решать задачи →</span></a>
-        <a class="l-exam l-exam-ege" href="ege/profil/" data-goal="bank_open" data-n="20"><span class="l-exam-tag">ЕГЭ · 11 класс</span><span class="l-exam-ico"><svg><use href="#i-trend"/></svg></span>
-          <b>Профильная математика</b><span class="l-exam-sub">Задания 1–20: от планиметрии и производной до параметров и теории чисел</span><span class="l-exam-go">Решать задачи →</span></a>
+
+        <a class="l-exam" href="bank/#oge" data-goal="bank_open" data-n="ОГЭ"><span class="l-exam-tag">ОГЭ · 9 класс</span><span class="l-exam-ico"><svg><use href="#i-atom"/></svg></span>
+          <b>Физика</b><span class="l-exam-sub">Движение, рычаги, давление воды, теплота, электричество, свет и звук.</span><span class="l-exam-go">Решать задачи →</span></a>
+<a class="l-exam" href="bank/#ege" data-goal="bank_open" data-n="ЕГЭ"><span class="l-exam-tag">ЕГЭ · 10 класс</span><span class="l-exam-ico"><svg><use href="#i-trend"/></svg></span>
+          <b>Физика</b><span class="l-exam-sub">Баллистика, импульс, газовые законы, электрические цепи и линзы.</span><span class="l-exam-go">Решать задачи →</span></a>
+
       </div>
-      <a class="l-bank-skill" href="razminka/"><span class="l-dd-ico"><svg><use href="#i-bolt"/></svg></span><span><b>Тренировка навыков</b> — счёт, дроби, тригонометрия и формулы физики на скорость, 60 секунд</span><span class="l-exam-go">Начать →</span></a>
+      <a class="l-bank-skill" href="https://mamchuck.ru/razminka/"><span class="l-dd-ico"><svg><use href="#i-bolt"/></svg></span><span><b>Тренировка навыков</b> — счёт, дроби, тригонометрия и формулы физики на скорость, 60 секунд</span><span class="l-exam-go">Начать →</span></a>
     </section>
 
     <!-- 2. Для кого -->
@@ -179,14 +181,14 @@
             <b>Видно, что уже получается, а что «горит»</b>
             <p class="muted">Каждое задание экзамена — своя клетка. Вы в любой момент видите, какие задания ребёнок уже закрыл, а над какими ещё работаем. Без звонков и допросов.</p>
           </div>
-          <div class="n-mock n-map" aria-label="Пример: карта заданий ОГЭ по математике">
-            <div class="n-mock-head"><span>ОГЭ · Математика</span><span class="n-mock-tag">пример</span></div>
+          <div class="n-mock n-map" aria-label="Пример: карта заданий ОГЭ по физике">
+            <div class="n-mock-head"><span>ОГЭ · Физика</span><span class="n-mock-tag">пример</span></div>
             <div class="n-map-grid">
               <i class="g">1</i><i class="g">2</i><i class="g">3</i><i class="y">4</i><i class="g">5</i>
               <i class="g">6</i><i class="g">7</i><i class="g">8</i><i class="y">9</i><i class="g">10</i>
               <i class="g">11</i><i class="g">12</i><i class="r">13</i><i class="y">14</i><i class="g">15</i>
               <i class="g">16</i><i class="y">17</i><i class="g">18</i><i class="g">19</i><i class="y">20</i>
-              <i class="r">21</i><i>22</i><i class="r">23</i><i>24</i><i>25</i>
+              <i class="r">21</i><i>22</i>
             </div>
             <div class="n-map-legend"><span><i class="g"></i>получается</span><span><i class="y"></i>в работе</span><span><i class="r"></i>подтянуть</span><span><i></i>впереди</span></div>
           </div>
@@ -221,7 +223,7 @@
           <div class="n-mock n-tg" aria-label="Пример отчёта родителю в Telegram">
             <div class="n-mock-head"><span>mamchuck · бот</span><span class="n-mock-tag">пример</span></div>
             <div class="n-bubble">
-              <b>📊 Итоги недели · Математика</b>
+              <b>📊 Итоги недели · Физика</b>
               <p>📚 Занятия: <span>2</span></p>
               <p>✍️ Домашние: сдано <span>2 из 2</span></p>
               <p>⭐ Оценки за домашние: <span>5, 4</span></p>
@@ -241,42 +243,46 @@
           </div>
           <div class="n-mock n-hw" aria-label="Пример списка домашних заданий">
             <div class="n-mock-head"><span>Домашние задания</span><span class="n-mock-tag">пример</span></div>
-            <div class="n-hw-row"><svg><use href="#i-check"/></svg><span><b>Задание 9 · уравнения</b><small>проверено · 6 из 6</small></span><em class="ok">готово</em></div>
-            <div class="n-hw-row"><svg><use href="#i-book"/></svg><span><b>Задание 15 · треугольники</b><small>сдано · ждёт проверки</small></span><em class="wait">на проверке</em></div>
+            <div class="n-hw-row"><svg><use href="#i-check"/></svg><span><b>Задание 9 · силы</b><small>проверено · 6 из 6</small></span><em class="ok">готово</em></div>
+            <div class="n-hw-row"><svg><use href="#i-book"/></svg><span><b>Задание 15 · электрические цепи</b><small>сдано · ждёт проверки</small></span><em class="wait">на проверке</em></div>
             <div class="n-hw-row"><svg><use href="#i-flag"/></svg><span><b>Пробный экзамен, часть 1</b><small>до пятницы</small></span><em class="todo">новое</em></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 5. Кто ведёт занятия. Фото добавим позже: сейчас аватар с инициалами -->
-    <section id="about" class="l-sec n-reveal">
-      <div class="n-about card">
-        <div class="n-avatar" aria-hidden="true">ИМ</div>
-        <div class="n-about-text">
-          <p class="l-eyebrow">Кто ведёт занятия</p>
-          <h2>Илья Мамчук</h2>
-          <p class="n-about-lead">Готовлю к ОГЭ и ЕГЭ по математике и физике онлайн.</p>
-          <ul class="n-list">
-            <li><svg><use href="#i-ruler"/></svg>Учусь на инженера — математика и физика для меня рабочие инструменты, а не только школьный предмет</li>
-            <li><svg><use href="#i-atom"/></svg>Сам сделал эту платформу: кабинет, тренажёры и песочницу по физике, чтобы объяснять наглядно</li>
-            <li><svg><use href="#i-trend"/></svg>Сначала разбираемся, где теряются баллы, потом закрываем это по плану</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6. Цены: совпадают с офертой (оплата переводом, чек, перенос за 24 часа) -->
-    <section id="price" class="l-sec n-reveal">
-      <p class="l-eyebrow">Цены</p>
-      <h2>Честно и без скрытых доплат</h2>
-      <div class="l-grid3">
-        <div class="card l-card l-format l-format-hi"><span class="l-badge">Начните с этого</span><b>Пробное занятие</b><p class="l-price">0 ₽</p><p class="muted">30 минут: разбираем диагностику и составляем план до экзамена.</p><a class="btn btn-primary" href="https://t.me/mamchuck_bot" data-goal="trial_click">Записаться</a></div>
-        <div class="card l-card l-format"><b>ОГЭ</b><p class="l-price">1 400 ₽ <small>/ 60 мин</small></p><p class="muted">Математика или физика, 9 класс. Онлайн, доска, кабинет и отчёты родителям.</p><a class="btn btn-soft" href="https://t.me/mamchuck_bot" data-goal="bot_click">Записаться</a></div>
-        <div class="card l-card l-format"><b>ЕГЭ</b><p class="l-price">1 900 ₽ <small>/ 60 мин</small></p><p class="muted">Профильная математика или физика, 11 класс. Всё то же, плюс вторая часть по критериям.</p><a class="btn btn-soft" href="https://t.me/mamchuck_bot" data-goal="bot_click">Записаться</a></div>
-      </div>
-      <p class="n-price-note muted">Оплата переводом за занятие или сразу за месяц (4 или 8 занятий), с чеком. Перенос или отмена без оплаты — если предупредить за 24 часа. На сайте оплата не производится. Подробно — в <a href="legal/offer/">договоре-оферте</a>.</p>
-    </section>
+    <!-- 5. Кто ведёт занятия. Илья Мамчук -->
+    <section id="about" class="l-sec mc14"><div class="intro14"><div class="portrait14"><img loading="lazy" decoding="async" width="1009" height="1054" src="/mc14/ilya.webp" alt="Илья Мамчук"></div>
+<div class="copy14"><div class="eyebrow14">Кто ведёт занятия</div><h2 class="title14">Илья Мамчук</h2>
+<p>Привет! Я учусь на инженера и готовлю ребят к ОГЭ и ЕГЭ по физике. Люблю начинать с простого вопроса. Например, почему в лифте на старте кажется, что ты стал тяжелее?</p>
+<p>На занятии рисуем схему, разбираем силы и только потом выбираем формулу. А чтобы ты мог потренироваться между встречами, я сделал эту платформу.</p>
+<a href="https://t.me/mamchuck_formula" target="_blank" rel="noopener">Канал «Мамчук Формула» ↗</a></div></div></section>
+<section id="price" class="l-sec"><h2>Тарифы <span>по физике</span></h2><div class="mc-row"><article class="mc-item" data-code="ege10" data-course="ЕГЭ · 10 класс"><div class="mc-cover"><svg viewBox="0 0 476 226" role="img" aria-label="ЕГЭ, 10 класс. Бросок мяча под углом к горизонту">
+ <defs>
+ <radialGradient id="orb" cx="30%" cy="20%" r="80%"><stop stop-color="#fff"/><stop offset=".23" stop-color="#95deff"/><stop offset=".56" stop-color="#308bff"/><stop offset=".87" stop-color="#124ad2"/><stop offset="1" stop-color="#163887"/></radialGradient>
+ <radialGradient id="shade"><stop stop-color="#163471" stop-opacity=".36"/><stop offset="1" stop-color="#163471" stop-opacity="0"/></radialGradient>
+ <linearGradient id="beam"><stop stop-color="#ffffff"/><stop offset=".48" stop-color="#8ec4ff"/><stop offset="1" stop-color="#386bdd"/></linearGradient>
+ </defs>
+ <ellipse cx="314" cy="188" rx="136" ry="15" fill="url(#shade)"/>
+ <rect x="176" y="178" width="270" height="9" rx="4.5" fill="#6688c1"/>
+ <rect x="176" y="177" width="270" height="6" rx="3" fill="url(#beam)"/>
+ <path d="M194 173 Q310 -69 426 173" stroke="#fff" stroke-width="6" fill="none"/>
+ <path d="M194 173 Q310 -69 426 173" stroke="#356cc7" stroke-width="2.5" stroke-dasharray="4 7" stroke-linecap="round" fill="none"/>
+ <g fill="url(#orb)"><circle cx="194" cy="173" r="5" opacity="1"/><circle cx="217.2" cy="129.44" r="7" opacity="0.35"/><circle cx="240.4" cy="95.55999999999999" r="9" opacity="0.55"/><circle cx="263.6" cy="71.36000000000001" r="12" opacity="0.8"/><circle cx="310.0" cy="52.0" r="24" opacity="1"/><circle cx="426" cy="173" r="5" opacity="1"/></g>
+ <path d="M343 52h53m-10-9 10 9-10 9" fill="none" stroke="#204a9a" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+ <g fill="currentColor"><text x="26" y="52" font-size="24" font-weight="750">ЕГЭ</text><text x="21" y="135" font-size="84" font-weight="800" letter-spacing="-5">10</text><text x="26" y="168" font-size="24">класс</text></g>
+ </svg></div><div class="mc-body"><h3>База для ЕГЭ</h3><p>Разберись в механике и научись записывать развёрнутые решения.</p><ul class="mc-list"><li>Графики движения и схемы сил</li><li>Задачи с объяснением каждого шага</li><li>Записи занятий и домашние задания</li></ul><div class="mc-cost">от <output>2 500 ₽</output> <small>/ месяц</small></div><button type="button" aria-haspopup="dialog" aria-controls="mc-compare">Выбрать тариф →</button><details><summary>Программа курса</summary><p>Кинематика → законы Ньютона → работа и энергия → молекулярная физика → термодинамика → электричество.</p></details></div></article><article class="mc-item" data-code="oge9" data-course="ОГЭ · 9 класс"><div class="mc-cover"><svg viewBox="0 0 476 226" role="img" aria-label="ОГЭ, 9 класс. Подъём груза системой блоков">
+ <g transform="translate(24 -5) scale(.95)"><defs><linearGradient id="metal"><stop stop-color="#754621"/><stop offset=".25" stop-color="#ffe3a2"/><stop offset=".6" stop-color="#db9f49"/><stop offset="1" stop-color="#89552b"/></linearGradient><linearGradient id="rim" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#9caec0"/><stop offset="1" stop-color="#425571"/></linearGradient><linearGradient id="hub" x2=".8" y2="1"><stop stop-color="#6399e9"/><stop offset="1" stop-color="#103a81"/></linearGradient></defs>
+<rect x="216" y="21" width="163" height="14" rx="5" fill="#223955"/><rect x="217" y="21" width="161" height="4" rx="2" fill="#6787a8"/>
+<path d="M330 34V78" stroke="#283852" stroke-width="9"/><circle cx="240" cy="33" r="5" fill="url(#metal)"/>
+<g transform="translate(330 78)"><circle cy="3" r="30" fill="#162844" opacity=".14"/><circle r="29" fill="url(#rim)" stroke="#213451" stroke-width="2"/><circle r="22" fill="url(#hub)"/><g class="fixed" fill="#183258"><circle cx="14" r="4" transform="rotate(0)"/><circle cx="14" r="4" transform="rotate(60)"/><circle cx="14" r="4" transform="rotate(120)"/><circle cx="14" r="4" transform="rotate(180)"/><circle cx="14" r="4" transform="rotate(240)"/><circle cx="14" r="4" transform="rotate(300)"/></g><circle r="7" fill="url(#metal)" stroke="#574339"/></g>
+<path class="rope" fill="none" stroke="#66411f" stroke-width="4" d="M240 34V135a30 30 0 0 0 60 0V78a30 30 0 0 1 60 0V151"/>
+<g class="load" transform="translate(270 135)"><path d="M0 0V49" stroke="#253954" stroke-width="6"/><circle cy="3" r="30" fill="#162844" opacity=".14"/><circle r="29" fill="url(#rim)" stroke="#213451" stroke-width="2"/><circle r="22" fill="url(#hub)"/><g class="mov" fill="#183258"><circle cx="14" r="4" transform="rotate(0)"/><circle cx="14" r="4" transform="rotate(60)"/><circle cx="14" r="4" transform="rotate(120)"/><circle cx="14" r="4" transform="rotate(180)"/><circle cx="14" r="4" transform="rotate(240)"/><circle cx="14" r="4" transform="rotate(300)"/></g><circle r="7" fill="url(#metal)" stroke="#574339"/><rect x="-32" y="44" width="64" height="42" rx="7" fill="url(#metal)"/><path d="M-28 48H28" stroke="#fff4cc" stroke-width="2"/></g>
+<g class="pull" transform="translate(330 151)"><rect x="21" y="-6" width="18" height="12" rx="5" fill="#18365c"/><path d="M30 10V48m-8-10 8 10 8-10" fill="none" stroke="#1658bd" stroke-width="4"/></g>
+<path d="M220 189v-41m-8 9 8-9 8 9" stroke="#2366c4" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+ <g fill="currentColor"><text x="26" y="52" font-size="24" font-weight="750">ОГЭ</text><text x="21" y="135" font-size="84" font-weight="800" letter-spacing="-5">9</text><text x="26" y="168" font-size="24">класс</text></g>
+ </svg></div><div class="mc-body"><h3>Практика ОГЭ</h3><p>Потренируйся решать варианты и проводить эксперимент от измерений до вывода.</p><ul class="mc-list"><li>Показания приборов и погрешности</li><li>Расчётные задачи и оформление опыта</li><li>Записи занятий и домашние задания</li></ul><div class="mc-cost">от <output>2 500 ₽</output> <small>/ месяц</small></div><button type="button" aria-haspopup="dialog" aria-controls="mc-compare">Выбрать тариф →</button><details><summary>Программа курса</summary><p>Механика → тепловые явления → электричество → оптика → атом и ядро → экспериментальные задания.</p></details></div></article></div><p class="n-price-note muted">Цены указаны за месяц. На сайте оплата не производится. <a href="https://mamchuck.ru/legal/offer/">Договор-оферта</a></p></section>
+<dialog class="mc-box" id="mc-compare" aria-labelledby="mc-title"><header><div><span></span><h2 id="mc-title">Выбери тариф</h2></div><button aria-label="Закрыть" autofocus>×</button></header><div class="mc-row"><article class="mc-mode"><b>01 </b><h3>Самостоятельный</h3><p>Смотри уроки в своём темпе.</p><ul class="mc-list"><li>Записи занятий</li><li>Конспекты и задания</li><li>Ответы для самопроверки</li></ul><div class="mc-cost"><output></output> <small>/ месяц</small></div><a class="mc-go" target="_blank" rel="noopener" href="https://t.me/mamchuck_bot">В Telegram ↗</a></article><article class="mc-mode mc-best"><b>02 <em>Рекомендую</em></b><h3>Мини-группа</h3><p>Решай задачи вместе с Ильёй.</p><ul class="mc-list"><li>Всё из самостоятельного тарифа</li><li>Встречи в Яндекс Телемосте</li><li>Проверка домашки и разбор ошибок</li></ul><div class="mc-cost"><output></output> <small>/ месяц</small></div><a class="mc-go" target="_blank" rel="noopener" href="https://t.me/mamchuck_bot">В Telegram ↗</a></article><article class="mc-mode"><b>03 </b><h3>Наставничество</h3><p>Работай с Ильёй один на один над сложными темами.</p><ul class="mc-list"><li>Всё из мини-группы</li><li>Индивидуальные встречи</li><li>Личный план на неделю</li></ul><div class="mc-cost"><output></output> <small>/ месяц</small></div><a class="mc-go" target="_blank" rel="noopener" href="https://t.me/mamchuck_bot">В Telegram ↗</a></article></div></dialog>
 
 
     <!-- 8. Вопросы родителей: ответы сверены с офертой -->
@@ -301,7 +307,7 @@
       <h2>Начните с 12 минут</h2>
       <p>Диагностика без регистрации, можно с телефона. Потом — бесплатное пробное и план.</p>
       <div class="n-final-cta">
-        <a href="diag/" class="btn btn-lg l-btn-white l-cta-white" data-goal="diag_open"><span class="l-cta-text">Пройти диагностику</span><span class="l-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        <a href="https://mamchuck.ru/diag/?s=f" class="btn btn-lg l-btn-white l-cta-white" data-goal="diag_open"><span class="l-cta-text">Пройти диагностику</span><span class="l-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
         <a href="https://t.me/mamchuck_bot" class="btn btn-lg n-btn-line" data-goal="trial_click">Записаться на пробное</a>
       </div>
     </section>
@@ -309,17 +315,17 @@
 
   <footer class="l-foot">
     <a href="./" class="brand"><span class="logo logo-outline" aria-hidden="true"><span>M<sup>2</sup></span></span><span class="brand-name">mamchuck</span></a>
-    <nav><a href="oge/">Тренажёр ОГЭ</a><a href="ege/">Тренажёр ЕГЭ</a><a href="razminka/">Тренировка</a><a href="https://t.me/mamchuck_formula">Канал</a><a href="https://t.me/mamchuck_bot">Бот</a><a href="app/">Кабинет</a></nav>
+    <nav><a href="bank/#oge">Тренажёр ОГЭ</a><a href="bank/#ege">Тренажёр ЕГЭ</a><a href="https://mamchuck.ru/razminka/">Тренировка</a><a href="https://t.me/mamchuck_formula">Канал</a><a href="https://t.me/mamchuck_bot">Бот</a><a href="app/">Кабинет</a></nav>
     <div class="l-legal">
       <p>© 2026 ИП Мамчук И. М. · г. Хабаровск · <a href="mailto:ilya27mam@gmail.com">ilya27mam@gmail.com</a></p>
-      <p><a href="legal/privacy/">Политика обработки персональных данных</a> · <a href="legal/consent/">Согласие на обработку данных</a> · <a href="legal/offer/">Договор-оферта</a> · <a href="legal/mailing/">Согласие на рассылку</a></p>
+      <p><a href="https://mamchuck.ru/legal/privacy/">Политика обработки персональных данных</a> · <a href="https://mamchuck.ru/legal/consent/">Согласие на обработку данных</a> · <a href="https://mamchuck.ru/legal/offer/">Договор-оферта</a> · <a href="https://mamchuck.ru/legal/mailing/">Согласие на рассылку</a></p>
       <p>Сайт не является официальным ресурсом ФИПИ. Задания авторские, составлены по структуре КИМ ОГЭ.</p>
     </div>
   </footer>
 
-  <a href="diag/" class="l-sticky btn l-cta-main" data-goal="diag_open"><span class="l-cta-text">Пройти диагностику</span><span class="l-cta-pill">12 мин</span><span class="l-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+  <a href="https://mamchuck.ru/diag/?s=f" class="l-sticky btn l-cta-main" data-goal="diag_open"><span class="l-cta-text">Пройти диагностику</span><span class="l-cta-pill">12 мин</span><span class="l-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
   <script src="landing.js?v=202611091430" defer></script>
   <script src="v2.js?v=202611091430" defer></script>
-  <script src="metrika.js?v=202611091430" defer></script>
+
 </body>
 </html>
